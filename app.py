@@ -9,6 +9,7 @@ from urllib.parse import urlparse
 import streamlit as st
 
 from clinicguard import advisor, agent, config
+from clinicguard.auth import required_password, signed_in, try_sign_in
 from clinicguard.advisor import CHECK_LABELS, answer, compare, explain_score, report_markdown
 from clinicguard import samples as samples_mod
 from clinicguard.samples import as_result, load_samples
@@ -442,6 +443,9 @@ def render_advisor(result, query: dict):
         st.rerun()
     st.caption(t("Answers come only from this report and clinics already checked. No new research, not medical "
                  "advice."))
+    if not signed_in(st.session_state, required_password()):
+        st.info(t("🔒 Sign in above to ask the advisor. The report itself is open to everyone."))
+        return
     missing = config.provider(query["provider"]).missing()
     if missing:
         st.info(t("The advisor needs a model key ({missing} in `.env`). The report above is complete without it.",
@@ -491,6 +495,27 @@ def load_query_params():
         st.session_state.qp_loaded = True
 
 
+def render_sign_in(password: str):
+    """Invite-only gate for model-backed actions; sample reports and recent checks stay open."""
+    if signed_in(st.session_state, password):
+        if st.button(t("Sign out"), key="sign-out"):
+            st.session_state.signed_in = False
+            st.rerun()
+        return
+    st.markdown("<div class='cg-note'>" + t("🔒 New checks are invite-only during the beta. The sample report and "
+                "clinics checked recently stay open to everyone.") + "</div>", unsafe_allow_html=True)
+    with st.form("sign-in", border=False):
+        entered = st.text_input(t("Access password"), type="password", key="pw")
+        if st.form_submit_button(t("Sign in"), key="sign-in-submit"):
+            status = try_sign_in(st.session_state, entered, password)
+            if status == "ok":
+                st.rerun()
+            elif status == "locked":
+                st.warning(t("Too many wrong passwords. Wait a minute and try again."))
+            else:
+                st.error(t("Wrong password."))
+
+
 def new_check():
     for k in ("result", "query", "chat"):
         st.session_state.pop(k, None)
@@ -508,7 +533,9 @@ st.markdown(CSS, unsafe_allow_html=True)
 load_query_params()
 if st.query_params.get("lang") in LANGS and "lang" not in st.session_state:
     st.session_state.lang = st.query_params.get("lang")
-admin = st.query_params.get("admin") == "1"
+PASSWORD = required_password()
+# ?admin=1 alone must not unlock operator settings or skip the daily limit once a password is set
+admin = st.query_params.get("admin") == "1" and signed_in(st.session_state, PASSWORD)
 samples = get_samples()
 bootstrap = start_registry_bootstrap()
 n_reg, reg_date = registry_status()
@@ -553,6 +580,8 @@ with st.container(border=True):
                     "yet: licences are checked through official websites and other public sources found in search.",
                     country=esc(t(country))) + "</div>", unsafe_allow_html=True)
     submitted = st.button(t("Run safety check"), type="primary", use_container_width=True, key="run")
+    if PASSWORD:
+        render_sign_in(PASSWORD)
 
 if not has_result:
     st.markdown(f"<div class='cg-label'>{t('Try an example')}</div>", unsafe_allow_html=True)
@@ -568,6 +597,12 @@ if not has_result:
 autorun = st.session_state.pop("autorun", False)
 if submitted and not name.strip():
     st.warning(t("Enter a clinic or surgeon name first."))
+elif (submitted or autorun) and not signed_in(st.session_state, PASSWORD) \
+        and not fully_cached(name.strip(), procedure):
+    st.warning(t("Sign in to run a new check. Clinics checked recently open without signing in, and the sample "
+                 "report shows a full result."))
+    if samples:
+        st.button(t("📄 See a sample report"), on_click=show_sample, args=(samples[0],), key="sample-after-signin")
 elif (submitted or autorun) and not admin and get_store().runs_today() >= DAILY_LIMIT \
         and not fully_cached(name.strip(), procedure):
     st.warning(t("Today's free checks are used up. Clinics checked recently still open instantly, and the "

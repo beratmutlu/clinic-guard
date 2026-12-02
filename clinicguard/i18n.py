@@ -218,6 +218,22 @@ TR = {
     "Tummy tuck": "Karın germe", "BBL": "BBL (Brezilya popo kaldırma)", "Mommy makeover": "Anne estetiği",
     "Facelift": "Yüz germe", "Eyelid surgery": "Göz kapağı estetiği", "Dental veneers": "Diş kaplama",
     "Dental implants": "Diş implantı", "Gastric sleeve": "Tüp mide",
+    # access gate (auth.py)
+    "🔒 New checks are invite-only during the beta. The sample report and clinics checked recently stay open to "
+    "everyone.": "🔒 Beta sürecinde yeni kontroller davetle yapılabiliyor. Örnek rapor ve yakın zamanda kontrol edilen "
+                 "klinikler herkese açık.",
+    "Access password": "Erişim şifresi",
+    "Sign in": "Giriş yap",
+    "Sign out": "Çıkış yap",
+    "Wrong password.": "Şifre yanlış.",
+    "Too many wrong passwords. Wait a minute and try again.": "Çok fazla yanlış şifre girildi. Bir dakika bekleyip "
+                                                             "tekrar deneyin.",
+    "Sign in to run a new check. Clinics checked recently open without signing in, and the sample report shows a "
+    "full result.": "Yeni kontrol başlatmak için giriş yapın. Yakın zamanda kontrol edilen klinikler girişsiz açılır, "
+                    "örnek rapor da tam bir sonucu gösterir.",
+    "🔒 Sign in above to ask the advisor. The report itself is open to everyone.": "🔒 Danışmana soru sormak için "
+                                                                                   "yukarıdan giriş yapın. Rapor "
+                                                                                   "herkese açık.",
 }
 
 
