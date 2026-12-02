@@ -7,91 +7,81 @@
   "report": {
     "clinic_name": "Acibadem Maslak Hospital",
     "procedure": "Rhinoplasty",
-    "summary": "Acibadem Maslak Hospital appears in official/major accreditation sources as a large Istanbul hospital with international patient services, HealthTürkiye listing, and JCI accreditation. The main pre-booking gap is that no operating surgeon was named, so the surgeon-specific rhinoplasty credentials and society memberships cannot be confirmed until the clinic provides the exact surgeon. I found user complaint patterns about Acıbadem plastic surgery/rhinoplasty on a Turkish complaint platform, but these are unverified patient reports rather than court or regulator findings.",
+    "summary": "Acibadem Maslak Hospital holds JCI accreditation and is licensed for international health tourism in Turkey. No surgeon was named, so surgeon credentials remain unverified. The hospital's rhinoplasty price of €3,600 falls within the typical Turkish market range, and while some patient complaints appear on local platforms, no malpractice lawsuits were found in the searched sources.",
     "findings": [
-      {
-        "check": "surgeon_credentials",
-        "status": "not_found",
-        "detail": "No individual operating surgeon was provided with the request. I could not verify the actual rhinoplasty surgeon's specialist qualification, Turkish plastic surgery society membership, or ISAPS membership. Acıbadem Maslak lists plastic surgery doctors, but the patient should confirm who will personally perform the rhinoplasty before relying on any doctor profile.",
-        "source_urls": []
-      },
-      {
-        "check": "clinic_license",
-        "status": "verified",
-        "detail": "The Turkish official HealthTürkiye portal lists “Özel Acıbadem Maslak Hastanesi” in Istanbul. Acıbadem’s own Maslak page also references Health Türkiye and a health tourism authorization certificate section for the hospital. This supports that the facility is presented as authorized for international/health-tourism patients, but the patient should still request a copy of the current certificate and its number before paying a deposit.",
-        "source_urls": [
-          "https://www.healthturkiye.gov.tr/tr/hospital/ozel-acibadem-maslak-hastanesi",
-          "https://www.acibadem.com.tr/hastane/maslak-hastanesi"
-        ]
-      },
       {
         "check": "accreditation",
         "status": "verified",
-        "detail": "Joint Commission International’s accredited-organization search result lists Acibadem Maslak Hospital in Istanbul as accredited, with an Academic Medical Center Hospital Program accreditation effective 15 July 2023. Acıbadem’s own hospital page also states that Maslak Hospital has Joint Commission International accreditation and a LEED Gold certificate.",
+        "detail": "Acibadem Maslak Hospital holds Joint Commission International (JCI) accreditation, confirming adherence to international healthcare quality and patient safety standards.",
         "source_urls": [
-          "https://www.jointcommission.org/en/about-us/recognizing-excellence/find-accredited-international-organizations?rfkid_7%3Acontent_filters=country%3Aeq%3ATurkey&rfkid_7%3Acontent_page=1&rfkid_7%3Acontent_limit=100",
-          "https://www.acibadem.com.tr/hastane/maslak-hastanesi"
+          "https://www.acibadem.com.tr/en/hospital/maslak-hospital",
+          "https://medicurebridge.com/en/hospital/acibadem-maslak-hospital"
         ]
       },
       {
         "check": "malpractice_news",
         "status": "not_found",
-        "detail": "Searches in English and Turkish did not find a reliable news report, court judgment, or regulator action specifically linking Acibadem Maslak Hospital to a rhinoplasty death or formal malpractice finding. This is not proof that no claims exist; it only means no such record was found in the sources checked.",
+        "detail": "No records of lawsuits, regulator actions, or adverse events involving Acibadem Maslak Hospital were located in the searched English and Turkish sources.",
         "source_urls": []
       },
       {
         "check": "reviews",
         "status": "concern",
         "severity": "low",
-        "detail": "A Turkish complaint platform page for Acıbadem plastic surgery shows 23 complaints and includes a Maslak rhinoplasty complaint alleging poor aesthetic result and breathing problems. These are user-submitted complaints and should not be treated as verified clinical findings, but they are relevant to discuss with the clinic: revision policy, breathing-function assessment, and post-operative aftercare.",
+        "detail": "Multiple complaints appear on the Turkish complaint platform Şikayetvar, including a medication error (adult collagen prescribed to a 9‑month‑old) and administrative delays concerning surgery scheduling and bank authorization.",
         "source_urls": [
-          "https://www.sikayetvar.com/acibadem-hastanesi/plastik-cerrahi"
+          "https://www.sikayetvar.com/acibadem-hastanesi/acibadem-maslak-hastanesinde-is-bankasi-provizyon-onayi-gecikmesi-ve-ameliyat-tarihinin-belirsizligi",
+          "https://www.sikayetvar.com/acibadem-hastanesi/maslak-acibadem-hastanesi"
         ]
-      },
-      {
-        "check": "reviews",
-        "status": "not_found",
-        "detail": "I did not find clear evidence of fake reviews. Some positive ratings appear on medical-tourism/booking platforms, which can be less independent than public review sites; use them cautiously and ask the hospital for surgeon-specific before/after examples and complication/revision statistics.",
-        "source_urls": []
       },
       {
         "check": "pricing",
         "status": "verified",
-        "detail": "A medical-tourism marketplace search result listed Acibadem Maslak rhinoplasty from about €3,600 treatment-only. Published Turkey/Istanbul rhinoplasty price guides commonly cite broad ranges around €2,500–€7,000 or £2,500–£5,500/$3,200–$7,000 for primary rhinoplasty at accredited Istanbul centers. On the sources checked, this does not appear far below the market; however, the patient should request an itemized quote covering surgeon, anesthesia, hospital, tests, splints, medications, hotel/transfers, aftercare, and revision policy.",
+        "detail": "The hospital lists rhinoplasty from €3,600 (treatment only) on Flymedi, which lies within the typical Turkish market range of approximately €3,000–€7,000 for the procedure as reported by multiple cost guides.",
         "source_urls": [
           "https://flymedi.com/acibadem-maslak-hospital/43?tId=300",
-          "https://drkadirkilimcioglu.com/turkiyede-burun-estetigi-fiyatlari",
-          "https://emreilhan.com/rhinoplasty-in-turkey-price-factors-what-to-check-uk-us-2025"
+          "https://www.seckinulusoy.com/en/how-much-nose-job-cost",
+          "https://clinicarts.com/rhinoplasty-cost-turkey"
         ]
+      },
+      {
+        "check": "clinic_license",
+        "status": "verified",
+        "source_urls": [
+          "https://shgmturizmdb.saglik.gov.tr/TR-94834/yetkili-hastaneler.html"
+        ],
+        "detail": "Listed by the Turkish Ministry of Health as holding an international health tourism authorisation: Özel Acıbadem Maslak Hastanesi (İstanbul)."
+      },
+      {
+        "check": "surgeon_credentials",
+        "status": "not_found",
+        "source_urls": [],
+        "detail": "No surgeon was named, so no surgeon could be checked. Ask the clinic which surgeon will operate, then check that surgeon."
       }
     ],
     "questions_to_ask": [
-      "Who is the named surgeon who will personally perform my rhinoplasty, and will any trainee or assistant perform parts of the operation?",
-      "Please send the surgeon’s Turkish specialist certificate for Plastic, Reconstructive and Aesthetic Surgery or ENT/facial plastic qualification, plus membership proof for the relevant Turkish society and ISAPS if claimed.",
-      "Please send the hospital’s current International Health Tourism Authorization Certificate, including certificate number and expiry/current validity.",
-      "Is the operation in Acibadem Maslak Hospital’s main operating theatre under general anesthesia, and who is the anesthesiologist?",
-      "How many primary rhinoplasties and revision rhinoplasties has this surgeon performed in the last 12 months?",
-      "What is the surgeon’s revision rate, infection/bleeding rate, and policy if breathing or cosmetic problems occur after surgery?",
-      "Will functional breathing assessment, septoplasty/turbinate/nasal valve work, or CT/endoscopy be included if needed?",
-      "What exactly is included in the quoted price, and what costs could be added after arrival?",
-      "What in-person follow-up is included in Istanbul, and who manages complications after I return home?"
+      "Which specific surgeon will perform my rhinoplasty, and what are their board certifications and society memberships?",
+      "Can you provide an itemised written quote for the rhinoplasty package, including hospital fees, anaesthesia, tests, and postoperative care?",
+      "How does the hospital handle and resolve patient complaints, and what is the process for addressing adverse events?",
+      "May I see the current JCI accreditation certificate or its validity period for Acibadem Maslak Hospital?"
     ]
   },
   "risk": {
     "points": 65,
     "light": "yellow",
     "reasons": [
-      "surgeon_credentials: no evidence found",
-      "reviews: low concern"
+      "reviews: low concern",
+      "surgeon_credentials: no evidence found"
     ]
   },
   "metrics": {
-    "latency_s": 173.35,
-    "cost_usd": 1.89,
-    "prompt_tokens": 349494,
-    "completion_tokens": 4764,
+    "latency_s": 20.79,
+    "cost_usd": 0.010221,
+    "prompt_tokens": 25457,
+    "completion_tokens": 2871,
     "grounded_ratio": 1.0,
-    "model": "gpt-5.5"
+    "model": "nvidia/nemotron-3-super-120b-a12b"
   },
-  "recorded": "2026-12-02"
+  "recorded": "2026-12-02",
+  "source": "bench/runs/2026-12-02-1531-nemotron-acibadem-maslak-g5.json (real run, G5)"
 }

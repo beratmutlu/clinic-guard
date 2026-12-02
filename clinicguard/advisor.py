@@ -161,3 +161,9 @@ def report_markdown(report: dict, risk: dict, location: str = "") -> str:
         lines += ["", "## Ask the clinic", ""] + [f"- {x}" for x in q]
     lines += ["", "_Summary of public sources, not medical advice. ClinicGuard takes no commission from clinics._"]
     return "\n".join(lines)
+
+
+def is_unmatched(report: dict) -> bool:
+    """No check found anything (no verified finding, no concern): the name matched no registry entry and no
+    public source. The UI then says 'no match found' instead of showing a score built on nothing."""
+    return not any(f.get("status") in ("verified", "concern") for f in report.get("findings", []))
