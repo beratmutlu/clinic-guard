@@ -32,7 +32,8 @@ Before: `python -m clinicguard.registries refresh` once, and an empty or fresh `
 1. **First check.** Enter `Acibadem Maslak Hospital`, city `Istanbul`, country `Turkey`, procedure
    `Rhinoplasty`, then *Run safety check*. The step chips move from saved evidence to search, reading,
    citation checking and scoring. *Ministry licence* is already verified from the government registry before
-   the model starts. Point at the cost and time: about $1.9 and 2-3 minutes on gpt-5.5.
+   the model starts. Point at the cost and time: about $0.01 and 20 s on Nemotron (Token Factory),
+   versus $1.89 and 173 s on gpt-5.5, same verdict.
 2. **Read the report.** Show the colour card (yellow 65), the check cards with their sources and the
    *Why this score* tab: each deducted point and the rule behind it. The model reports evidence; fixed code
    sets the colour.

@@ -42,17 +42,17 @@ Same agent, same clinic (Acibadem Maslak Hospital, Rhinoplasty), cache off, one 
 | Model | Steps | Tokens (in + out) | Latency | Cost / report | Verdict | Citations retrieved and read |
 |---|---|---|---|---|---|---|
 | GPT-5.5 (baseline) | 14 | 349,494 + 4,764 | 173 s | $1.89 | yellow 65 | 100% |
-| Nemotron 3 Super on Token Factory | 6 | 25,977 + 1,666 | 16.9 s | $0.0093 | green 75 | 100% |
+| Nemotron 3 Super on Token Factory | 6 | 25,457 + 2,871 | 20.8 s | $0.0102 | **yellow 65** | 100% |
 | Repeat of a cached clinic (any model) | 0 | 0 | ~0 s | $0 | same verdict | 100% (stored) |
 
 What this means:
-- About **200x cheaper** per report: $0.0093 instead of $1.89.
-- About **10x faster**: 16.9 s instead of 173 s.
-- About **13x fewer tokens**, because Nemotron finished in 6 steps instead of 14.
+- **Same verdict, same reasons**: yellow 65 for both (low review concern; surgeon not named).
+- About **185x cheaper** per report: $0.0102 instead of $1.89.
+- About **8x faster**: 20.8 s instead of 173 s.
+- About **12x fewer tokens**, because Nemotron finished in 6 steps instead of 14.
 - Model cost drops below one US cent per report, so a paid report is viable without clinic commissions.
 
 Honest caveats:
-- The verdicts differ: Nemotron gave green 75, the baseline yellow 65. Nemotron found fewer review complaints on this clinic.
 - Tavily ran keyless on the Nemotron runs; the baseline used a Tavily key. Search results may differ.
 - Prices used: GPT-5.5 $5 / $30 and Nemotron $0.30 / $0.90 per 1M tokens (input / output).
 - Both prices come from public listings. The Nemotron price is not yet confirmed on the Token Factory dashboard.
@@ -95,14 +95,15 @@ How we use Nemotron's strengths:
 - **Efficient reasoning:** on our test clinic it finished in 6 steps, 4 searches and 1 page read.
 
 Measured result (same clinic, cache off):
-- $0.0093 per report versus $1.89 for GPT-5.5, about 200x cheaper.
-- 16.9 s versus 173 s, about 10x faster.
+- $0.0102 per report versus $1.89 for GPT-5.5, about 185x cheaper, with the same verdict (yellow 65).
+- 20.8 s versus 173 s, about 8x faster.
 - 100% of citations retrieved and read, the same as the baseline.
 
 What we learned: Nemotron's first run named a surgeon the patient never gave.
 We fixed this with a code guard, not a prompt tweak, and re-ran the test.
-Its verdict (green 75) is milder than GPT-5.5's (yellow 65) on this clinic.
-We report that gap openly; a labelled multi-clinic test set is our next step.
+Its second run still scored green 75: it found the complaints but labelled them `verified`.
+We defined the statuses in the prompt and schema and added a code guard; the G5 run now matches GPT-5.5 (yellow 65).
+One clinic and one run per model; a labelled multi-clinic test set is our next step.
 Full details are in `NEMOTRON.md` and `bench/RESULTS.md`.
 
 ## Demo in 60 seconds

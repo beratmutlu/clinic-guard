@@ -17,7 +17,8 @@ Multi-step tool use is the product. A chatbot answer about a surgeon's credentia
 has to find a page, read it, and cite it, and code checks that it did. The work is long (one baseline run:
 14 model steps, 31 searches, 4 page reads), so per-token price decides whether a €29 report is viable:
 GPT-5.5 cost $1.89 for that run. Nemotron 3 Super on Token Factory is priced at $0.30 / $0.90 per 1M tokens
-versus $5 / $30. On the same clinic it cost $0.0093 per report, about 200x cheaper (measured, one run).
+versus $5 / $30. On the same clinic it cost $0.0102 per report, about 185x cheaper, with the same verdict
+(measured, one run).
 
 ## How we maximise its capabilities
 - **Function calling with a strict schema** (`submit_report`): every finding is
@@ -37,21 +38,24 @@ Same clinic (Acibadem Maslak Hospital, rhinoplasty), cache off, `MAX_STEPS` 14. 
 | Model | Steps | Tokens (in + out) | Latency | Cost / report | Verdict | Grounded citations |
 |---|---|---|---|---|---|---|
 | GPT-5.5 (baseline, measured) | 14 | 349,494 + 4,764 | 173 s | $1.89 | yellow 65 | 100% |
-| Nemotron 3 Super on Token Factory (measured, after fix) | 6 | 25,977 + 1,666 | 16.9 s | $0.0093 | green 75 | 100% |
+| Nemotron 3 Super on Token Factory (measured, G5 run) | 6 | 25,457 + 2,871 | 20.8 s | $0.0102 | **yellow 65** | 100% |
 | Repeat check, any model (measured) | 0 | 0 | 0 s | $0 | same verdict | 100% (stored) |
 
-Against the baseline, Nemotron was about 200x cheaper, about 10x faster and used about 13x fewer tokens.
+Against the baseline, Nemotron was about 185x cheaper, about 8x faster, used about 12x fewer tokens, and
+reached the **same verdict with the same two reasons** (low review concern from Şikayetvar complaints;
+surgeon not checked because none was named).
 Caveats:
 - One clinic and one run per model, so this is not a statistical result.
-- The verdict differs (green 75 vs yellow 65). Nemotron found fewer complaints, so its reviews check was
-  less thorough.
 - Nemotron runs used Tavily without a key; the baseline used a key. Search results may differ.
 - Nemotron prices come from public listings and are not yet confirmed on the Token Factory dashboard.
 
 The first Nemotron run named a surgeon, "Dr. Okan Acıcıbe", although the input named none, and it took
 reviews only from aggregator sites. PR #18 fixed both: code now sets `surgeon_credentials` to `not_found`
-when no surgeon is named, and the prompt requires a complaint-platform search. The table shows the run
-after the fix.
+when no surgeon is named, and the prompt requires a complaint-platform search. A second run after that
+fix still scored green 75: Nemotron found the Şikayetvar complaints
+but labelled reviews `verified`. The prompt and tool schema now define the statuses ("complaints =
+concern") and a code guard turns such a finding into a low concern; in the G5 run shown in the table, the model
+chose `concern` itself.
 
 A labelled multi-clinic test set (`bench/testset.csv`) is not filled yet, so accuracy across clinics is not
 measured.
