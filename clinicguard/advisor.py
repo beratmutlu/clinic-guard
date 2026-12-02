@@ -101,7 +101,8 @@ def answer(question: str, report: dict, risk: dict, history: list[dict], provide
     return strip_unknown_urls(resp.choices[0].message.content or "", report)
 
 
-LANG_NAMES = {"en": "English", "tr": "Turkish"}
+LANG_NAMES = {"en": "English", "de": "German", "tr": "Turkish", "ru": "Russian", "es": "Spanish",
+              "zh": "Simplified Chinese"}
 
 URL_RE = re.compile(r"https?://[^\s<>()\[\]\"']+")
 

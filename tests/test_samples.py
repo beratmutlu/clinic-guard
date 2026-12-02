@@ -73,9 +73,9 @@ def test_shared_link_prefills_form_and_country_note(tmp_path, monkeypatch):
     at.run()
     assert not at.exception
     assert at.text_input(key="f_name").value == "Memorial Sisli"
-    assert at.selectbox(key="f_procedure").value == "Facelift"
+    assert at.selectbox(key="w_procedure_en").value == "Facelift"
     assert any("Government registry connected" in m.value for m in at.markdown)
-    at.selectbox(key="f_country").select("Hungary").run()
+    at.selectbox(key="w_country_en").select("Hungary").run()
     assert any("No government registry connected for Hungary" in m.value for m in at.markdown)
 
 
@@ -95,13 +95,13 @@ def test_recent_check_reopens_from_saved_evidence(tmp_path, monkeypatch):
 
 def test_end_user_page_has_no_model_picker_unless_admin(tmp_path, monkeypatch):
     at = _app(tmp_path, monkeypatch).run()
-    assert not at.exception and len(at.radio) == 0 and len(at.sidebar) == 0
+    assert not at.exception and not any(r.label == "Model" for r in at.radio) and len(at.sidebar) == 0
     page = " ".join(m.value for m in at.markdown)
     assert "How it works" in page and "What the colours mean" in page and "Methodology" in page
     at2 = _app(tmp_path, monkeypatch)
     at2.query_params["admin"] = "1"
     at2.run()
-    assert len(at2.radio) == 1  # operator settings only behind ?admin=1
+    assert any(r.label == "Model" for r in at2.radio)  # operator settings only behind ?admin=1
 
 
 def test_palette_contrast_with_white_text():
@@ -221,5 +221,5 @@ def test_daily_limit_blocks_new_research_but_not_cached_clinics(tmp_path, monkey
 
 def test_poland_shows_its_registry_note(tmp_path, monkeypatch):
     at = _app(tmp_path, monkeypatch).run()
-    at.selectbox(key="f_country").select("Poland").run()
+    at.selectbox(key="w_country_en").select("Poland").run()
     assert any("RPWDL" in m.value for m in at.markdown)

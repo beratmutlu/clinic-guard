@@ -64,4 +64,4 @@ def test_admin_url_alone_does_not_unlock_operator_settings(tmp_path, monkeypatch
     at, _ = _app(tmp_path, monkeypatch)
     at.query_params["admin"] = "1"
     at.run()
-    assert not at.exception and len(at.radio) == 0  # no model picker without signing in
+    assert not at.exception and not any(r.label == "Model" for r in at.radio)  # no model picker without signing in

@@ -110,7 +110,21 @@ div[data-testid="stLayoutWrapper"] > div[data-testid="stVerticalBlock"]:has(.st-
 .cg-legend b { display: block; font-size: 1rem; margin-bottom: .2rem; }
 .cg-legend span { font-size: .86rem; opacity: .95; }
 .cg-label { font-size: .76rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: .9rem 0 .3rem .2rem; }
-.cg-steps { display: flex; gap: .45rem; flex-wrap: wrap; margin: .8rem 0 .2rem 0; }
+.cg-progress { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 1.2rem 1.4rem;
+  margin: 1rem 0; box-shadow: 0 12px 30px rgba(11,37,64,.08); max-width: 560px; }
+ul.cg-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .15rem; }
+ul.cg-steps li { display: flex; align-items: center; gap: .85rem; font-size: 1.08rem; padding: .55rem .2rem;
+  color: #9aa5b1; transition: color .3s ease; margin: 0; }
+ul.cg-steps li.active { color: #0f1720; font-weight: 700; }
+ul.cg-steps li.done { color: var(--green); font-weight: 600; }
+.cg-dot { width: 1.7rem; height: 1.7rem; border-radius: 50%; flex: none; display: inline-flex; align-items: center;
+  justify-content: center; font-size: .95rem; font-weight: 800; border: 2px solid #d0d7df; color: #fff; }
+ul.cg-steps li.done .cg-dot { background: var(--green); border-color: var(--green); }
+ul.cg-steps li.active .cg-dot { border-color: transparent; }
+.cg-spin { width: 1.45rem; height: 1.45rem; border-radius: 50%; border: 3px solid #d9dee4; border-top-color: #0f1720;
+  display: inline-block; animation: cg-spin .8s linear infinite; }
+@keyframes cg-spin { to { transform: rotate(360deg); } }
+.cg-progress .cg-count { margin-top: .6rem; padding-top: .6rem; border-top: 1px solid var(--line); }
 .cg-step { padding: .36rem .75rem; border-radius: 999px; font-size: .82rem; border: 1px solid #d5dde6;
   color: var(--muted); background: var(--soft); }
 .cg-step.done { background: #e6f4ec; border-color: #9fd3b4; color: var(--green); }
@@ -401,17 +415,17 @@ def friendly_error(err: str) -> tuple[str, str]:
 
 
 def steps_html(state: dict) -> str:
-    chips = []
+    rows = []
     for key, label in STEPS:
         if key == "registry" and not state["registry"]:
             continue
-        cls = "done" if key in state["done"] else "active" if key == state["active"] else ""
-        mark = "✓ " if cls == "done" else "… " if cls == "active" else ""
-        chips.append(f"<span class='cg-step {cls}'>{mark}{esc(t(label))}</span>")
+        cls = "done" if key in state["done"] else "active" if key == state["active"] else "todo"
+        mark = "✓" if cls == "done" else "<i class='cg-spin'></i>" if cls == "active" else ""
+        rows.append(f"<li class='{cls}'><span class='cg-dot'>{mark}</span>{esc(t(label))}</li>")
     counts = t("{n} searches · {m} pages read", n=state["searches"], m=state["reads"])
     if state["cached"]:
         counts += f" · {state['cached']}"
-    return f"<div class='cg-steps'>{''.join(chips)}</div><div class='cg-count'>{counts}</div>"
+    return f"<div class='cg-progress'><ul class='cg-steps'>{''.join(rows)}</ul><div class='cg-count'>{counts}</div></div>"
 
 
 def run_check(name: str, city: str, country: str, procedure: str, provider: str, fresh: bool, surgeon: str = ""):
@@ -599,7 +613,13 @@ def render_advisor(result, query: dict):
     cols = st.columns(len(ideas[:3]))
     for col, idea in zip(cols, ideas[:3]):
         col.button(idea, on_click=ask, args=(idea,), use_container_width=True, key=f"idea-{idea}")
-    q = st.chat_input(t("Ask a follow-up question")) or st.session_state.pop("pending_q", None)
+    # an inline form, not st.chat_input: chat_input makes Streamlit scroll the page to the bottom on load
+    with st.form("advisor-form", clear_on_submit=True, border=False):
+        f1, f2 = st.columns([5, 1], vertical_alignment="bottom")
+        typed = f1.text_input(t("Ask a follow-up question"), key="adv_q", label_visibility="collapsed",
+                              placeholder=t("Ask a follow-up question"))
+        sent = f2.form_submit_button(t("Ask"), use_container_width=True, key="adv-send")
+    q = (typed.strip() if sent else "") or st.session_state.pop("pending_q", None)
     if q:
         st.chat_message("user").markdown(q)
         others = [o for o in get_store().recent_reports(query["procedure"])
@@ -616,15 +636,37 @@ def render_advisor(result, query: dict):
 
 
 def fill_example(name: str, city: str, country: str, procedure: str, surgeon: str = ""):
-    st.session_state.update(f_name=name, f_surgeon=surgeon, f_city=city,
-                            f_country=country if country in FLAGS else "Other",
-                            f_procedure=procedure if procedure in PROCEDURES else "Other")
+    st.session_state.update(f_name=name, f_surgeon=surgeon, f_city=city)
+    set_choice("country", country if country in FLAGS else "Other")
+    set_choice("procedure", procedure if procedure in PROCEDURES else "Other")
+
+
+def choice_key(field: str) -> str:
+    """Widget key for the country/procedure select boxes. It carries the UI language, so switching language
+    re-creates the box and its selected label is shown translated (a fixed key keeps the old label)."""
+    return f"w_{field}_{st.session_state.get('lang', 'en')}"
+
+
+def set_choice(field: str, value: str):
+    """Change a select box from code: store the value and drop the widget state in every language."""
+    st.session_state[f"f_{field}"] = value
+    for code in LANGS:
+        st.session_state.pop(f"w_{field}_{code}", None)
+
+
+def choice_box(col, field: str, label: str, options: list[str], default: str, fmt):
+    key = choice_key(field)
+    if key not in st.session_state:
+        st.session_state[key] = st.session_state.get(f"f_{field}", default)
+    value = col.selectbox(label, options, key=key, format_func=fmt)
+    st.session_state[f"f_{field}"] = value
+    return value
 
 
 def city_changed():
     """Enter in the city field picks the country when the city is known (clinicguard/places.py)."""
     if (c := country_for(st.session_state.get("f_city", ""))) and c in FLAGS:
-        st.session_state.f_country = c
+        set_choice("country", c)
 
 
 def check_key(name: str, surgeon: str) -> str:
@@ -699,7 +741,10 @@ nav.markdown("<div class='cg-nav'><div class='cg-logo'>🛡️ Clinic<span>Guard
              f"<a href='#how-it-works'>{t('How it works')}</a><a href='#what-the-colours-mean'>"
              f"{t('What the colours mean')}</a><a href='#methodology'>{t('Methodology')}</a></nav></div>",
              unsafe_allow_html=True)
-lang_col.selectbox("Language / Dil", list(LANGS), format_func=LANGS.get, key="lang", label_visibility="collapsed")
+if st.session_state.get("lang") not in LANGS:
+    st.session_state.lang = "en"
+with lang_col.popover("🌐 " + LANGS[st.session_state.lang], use_container_width=True):
+    st.radio("Language", list(LANGS), format_func=LANGS.get, key="lang", label_visibility="collapsed")
 if has_result:
     st.markdown(f"<div class='cg-hero compact'><div class='eyebrow'>{t('Independent pre-booking check')}</div>"
                 f"<h1>{t('Check another clinic or surgeon')}</h1></div>", unsafe_allow_html=True)
@@ -727,8 +772,8 @@ with st.container(border=True):
     c1, c2, c3 = st.columns(3)
     city = c1.text_input(t("City"), key="f_city", placeholder="Istanbul", on_change=city_changed,
                          help=t("Press Enter: a known city selects its country."))
-    country = c2.selectbox(t("Country"), COUNTRIES, key="f_country", format_func=lambda c: f"{FLAGS[c]} {t(c)}")
-    procedure = c3.selectbox(t("Procedure"), PROCEDURES, key="f_procedure", format_func=t)
+    country = choice_box(c2, "country", t("Country"), COUNTRIES, COUNTRIES[0], lambda c: f"{FLAGS[c]} {t(c)}")
+    procedure = choice_box(c3, "procedure", t("Procedure"), PROCEDURES, PROCEDURES[0], t)
     if country in REGISTRY_COUNTRIES:
         st.markdown(f"<div class='cg-note'>{FLAGS[country]} " + t(REGISTRY_NOTES[country]) + "</div>",
                     unsafe_allow_html=True)

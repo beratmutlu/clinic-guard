@@ -99,9 +99,9 @@ def _app(tmp_path, monkeypatch, result=None):
 def test_form_city_enter_selects_country_and_needs_one_name(tmp_path, monkeypatch):
     at, calls = _app(tmp_path, monkeypatch)
     at.run()
-    at.selectbox(key="f_country").select("Other").run()
+    at.selectbox(key="w_country_en").select("Other").run()
     at.text_input(key="f_city").input("Antalya").run()
-    assert at.selectbox(key="f_country").value == "Turkey"
+    assert at.selectbox(key="w_country_en").value == "Turkey"
     at.button(key="run").click().run()
     assert any("Enter a clinic or a surgeon name first" in w.value for w in at.warning) and calls == []
     at.text_input(key="f_surgeon").input("Abdullah Etöz").run()
