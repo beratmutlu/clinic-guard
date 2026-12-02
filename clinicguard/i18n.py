@@ -1,7 +1,13 @@
 """UI strings in Turkish (G2). English text is the key, so the English UI needs no table and a missing
 translation falls back to English. Clinic data, model findings and values sent to the agent stay as they are."""
 
-LANGS = {"en": "English", "tr": "Türkçe"}
+import json
+from pathlib import Path
+
+# picker order as chosen by the product owner; names shown in their own language
+LANGS = {"en": "English", "de": "Deutsch", "tr": "Türkçe", "ru": "Русский", "es": "Español", "zh": "中文"}
+LOCALES_DIR = Path(__file__).resolve().parent / "locales"  # de/ru/es/zh tables, same English keys as TR
+# after adding a string to TR, refresh the other tables with: python tools/translate_ui.py
 
 TR = {
     # navigation and hero
@@ -137,6 +143,7 @@ TR = {
     "The advisor needs a model key ({missing} in `.env`). The report above is complete without it.":
         "Danışman için bir model anahtarı gerekir (`.env` içinde {missing}). Yukarıdaki rapor onsuz da tamdır.",
     "Ask a follow-up question": "Bir takip sorusu sorun",
+    "Ask": "Sor",
     "Thinking…": "Düşünüyor…",
     "The advisor is unavailable right now ({err}).": "Danışman şu anda kullanılamıyor ({err}).",
     "What should I ask about the surgeon?": "Cerrah hakkında ne sormalıyım?",
@@ -253,6 +260,16 @@ TR = {
 }
 
 
+def _load(code: str) -> dict:
+    try:
+        return json.loads((LOCALES_DIR / f"{code}.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+TABLES = {"tr": TR, **{code: _load(code) for code in LANGS if code not in ("en", "tr")}}
+
+
 def translate(text: str, lang: str, **values) -> str:
-    out = TR.get(text, text) if lang == "tr" else text
+    out = TABLES.get(lang, {}).get(text, text) if lang != "en" else text
     return out.format(**values) if values else out
