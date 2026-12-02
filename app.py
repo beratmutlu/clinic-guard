@@ -10,6 +10,7 @@ import streamlit as st
 
 from clinicguard import advisor, agent, config
 from clinicguard.auth import required_password, signed_in, try_sign_in
+from clinicguard.places import country_for
 from clinicguard.advisor import CHECK_LABELS, answer, compare, explain_score, report_markdown
 from clinicguard import samples as samples_mod
 from clinicguard.samples import as_result, load_samples
@@ -81,10 +82,8 @@ section[data-testid="stSidebar"], [data-testid="collapsedControl"], [data-testid
 .cg-hero p { margin: 0; opacity: .9; font-size: 1.08rem; max-width: 640px; line-height: 1.55; }
 .cg-hero.compact { padding: 1.2rem 1.6rem 3.4rem 1.6rem; }
 .cg-hero.compact h1 { font-size: 1.5rem; margin: .2rem 0; }
-div[data-testid="stVerticalBlockBorderWrapper"]:has(input[aria-label="Clinic or surgeon"]),
-div[data-testid="stLayoutWrapper"] > div[data-testid="stVerticalBlock"]:has(input[aria-label="Clinic or surgeon"]),
-div[data-testid="stVerticalBlockBorderWrapper"]:has(input[aria-label="Klinik veya cerrah"]),
-div[data-testid="stLayoutWrapper"] > div[data-testid="stVerticalBlock"]:has(input[aria-label="Klinik veya cerrah"]) {
+div[data-testid="stVerticalBlockBorderWrapper"]:has(.st-key-f_name),
+div[data-testid="stLayoutWrapper"] > div[data-testid="stVerticalBlock"]:has(.st-key-f_name) {
   background: #fff; border-radius: 18px !important; border: 1px solid var(--line) !important;
   box-shadow: 0 18px 40px rgba(11,37,64,.14); margin-top: -3.2rem; padding: .4rem .6rem; position: relative; z-index: 2; }
 .stButton button[kind="primary"] { background: var(--navy); border: 0; border-radius: 12px; font-weight: 600;
@@ -143,6 +142,70 @@ div[data-testid="stLayoutWrapper"] > div[data-testid="stVerticalBlock"]:has(inpu
   font-size: .86rem; color: #5c4100; margin: 1rem 0 0 0; }
 .cg-footer { margin-top: 3rem; padding: 1.4rem 0 0 0; border-top: 1px solid var(--line); color: var(--muted);
   font-size: .82rem; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+/* ---- visual polish ---- */
+.stApp, .stApp p, .stApp span, .stApp div, .stApp label, .stApp input, .stApp textarea, .stApp button,
+.stApp li, .stApp h1, .stApp h2, .stApp h3, .stApp h4 {
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; }
+.stApp [data-testid="stIconMaterial"], .stApp .material-symbols-rounded, .stApp [class*="material-icons"] {
+  font-family: 'Material Symbols Rounded' !important; }
+.stApp { background: linear-gradient(180deg, #eef3f8 0px, #f7f9fc 520px, #fbfcfd 100%); }
+.stApp p, .stApp li { line-height: 1.6; }
+.cg-logo { font-size: 1.25rem; }
+.cg-card .cg-badge { margin-right: .15rem; }
+.cg-card h4 em { margin-left: .35rem; }
+.cg-hero { position: relative; overflow: hidden; box-shadow: 0 24px 60px rgba(11,37,64,.22); }
+.cg-hero::after { content: ""; position: absolute; width: 420px; height: 420px; right: -120px; bottom: -220px;
+  border-radius: 50%; background: radial-gradient(circle, rgba(120,190,255,.28), transparent 65%); }
+.cg-hero .eyebrow { display: inline-block; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2);
+  padding: .3rem .75rem; border-radius: 999px; opacity: 1; font-weight: 600; }
+.cg-hero h1, .cg-hero p { position: relative; z-index: 1; }
+.stTextInput input, .stSelectbox div[data-baseweb="select"] > div { border-radius: 12px !important; }
+.stTextInput input:focus { box-shadow: 0 0 0 3px rgba(29,90,135,.18) !important; }
+.stButton button[kind="primary"] { box-shadow: 0 8px 20px rgba(11,37,64,.25); transition: all .15s ease; }
+.stButton button[kind="primary"]:hover { transform: translateY(-1px); box-shadow: 0 12px 26px rgba(11,37,64,.3); }
+.stButton button[kind="secondary"], .stDownloadButton button { transition: all .15s ease; }
+.stDownloadButton button { border-radius: 12px; border: 1px solid var(--line); background: #fff; font-weight: 500; }
+.stDownloadButton button:hover { border-color: var(--blue); color: var(--blue); }
+.cg-trust div, .cg-how div, .cg-card { transition: transform .15s ease, box-shadow .15s ease; }
+.cg-trust div:hover, .cg-how div:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(11,37,64,.08); }
+.cg-trust div { border-top: 3px solid var(--blue); padding: 1.1rem 1.1rem 1rem; }
+.cg-trust b { letter-spacing: -.02em; margin-bottom: .2rem; }
+.cg-trust span { line-height: 1.5; display: block; }
+.cg-how div { padding: 1.15rem; }
+.cg-how i { width: 2.6rem; height: 2.6rem; border-radius: 12px; background: #eef4fa; display: flex;
+  align-items: center; justify-content: center; font-size: 1.25rem; margin-bottom: .7rem; }
+.cg-legend div { color: var(--ink); background: #fff; border: 1px solid var(--line); border-left-width: 5px; }
+.cg-legend .green { background: #eef8f2; border-color: #cfe9da; border-left-color: var(--green); }
+.cg-legend .yellow { background: #fdf6e7; border-color: #f1dfb8; border-left-color: var(--amber); }
+.cg-legend .red { background: #fdefed; border-color: #f4cdc8; border-left-color: var(--red); }
+.cg-legend .green b { color: #14532d; } .cg-legend .yellow b { color: #5c3d00; } .cg-legend .red b { color: #7a1a12; }
+.cg-legend span { color: #3d4a58; opacity: 1; line-height: 1.5; }
+.cg-verdict { background-image: radial-gradient(700px 220px at 95% -30%, rgba(255,255,255,.22), transparent 60%),
+  linear-gradient(135deg, rgba(255,255,255,0) 40%, rgba(0,0,0,.16) 100%); }
+.cg-card { border-left: 4px solid var(--line); }
+.cg-card.ok { border-left-color: var(--green); } .cg-card.na { border-left-color: #9aa5b1; }
+.cg-card.bad { border-left-color: var(--red); background: linear-gradient(90deg, #fff6f5 0%, #fff 40%); }
+.cg-card:hover { box-shadow: 0 8px 22px rgba(11,37,64,.07); }
+.cg-card h4 { font-size: 1rem; font-weight: 700; margin-bottom: .45rem; }
+.cg-card h4 em { font-style: normal; font-weight: 500; font-size: .78rem; padding: .12rem .55rem; border-radius: 999px;
+  margin-left: auto; white-space: nowrap; }
+.cg-card.ok h4 em { background: #e6f4ec; color: var(--green); } .cg-card.na h4 em { background: #eef1f4; color: #4a5562; }
+.cg-card.bad h4 em { background: #fde8e6; color: var(--red); }
+.cg-sum { background: linear-gradient(90deg, #f3f8fd 0%, #fff 60%); border-left-color: var(--navy); }
+div[data-testid="stMetric"] { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: .8rem 1rem; }
+div[data-testid="stMetric"] label p { font-size: .78rem !important; color: var(--muted); text-transform: uppercase;
+  letter-spacing: .06em; }
+div[data-testid="stMetricValue"] { font-size: 1.6rem !important; font-weight: 700; color: var(--navy); }
+.stTabs [data-baseweb="tab-list"] { gap: .4rem; border-bottom: 1px solid var(--line); }
+.stTabs [data-baseweb="tab"] { font-weight: 600; color: var(--muted); padding: .6rem .2rem; }
+.stTabs [aria-selected="true"] { color: var(--navy) !important; }
+.stTabs [data-baseweb="tab-highlight"] { background: var(--navy) !important; height: 3px; border-radius: 3px; }
+div[data-testid="stExpander"] details { border-radius: 14px; border: 1px solid var(--line); background: #fff; }
+.cg-sample { border-radius: 12px; }
+.cg-notfound { background: #fff; border: 1px solid var(--line); border-left: 5px solid #5f6b7a; border-radius: 18px;
+  padding: 1.3rem 1.5rem; margin: 1.2rem 0 1rem 0; box-shadow: 0 12px 30px rgba(11,37,64,.08); }
+.cg-notfound h2 { margin: 0 0 .4rem 0; padding: 0; font-size: 1.35rem; color: var(--navy); }
+.cg-notfound p { margin: 0; color: #3d4a58; }
 @media (max-width: 760px) {
   .cg-hero { padding: 1.6rem 1.2rem 4rem 1.2rem; } .cg-hero h1 { font-size: 1.8rem; }
   .cg-trust, .cg-how { grid-template-columns: 1fr 1fr; } .cg-legend { grid-template-columns: 1fr; }
@@ -292,7 +355,7 @@ def steps_html(state: dict) -> str:
     return f"<div class='cg-steps'>{''.join(chips)}</div><div class='cg-count'>{counts}</div>"
 
 
-def run_check(name: str, city: str, country: str, procedure: str, provider: str, fresh: bool):
+def run_check(name: str, city: str, country: str, procedure: str, provider: str, fresh: bool, surgeon: str = ""):
     location = ", ".join(x for x in (city, country) if x)
     state = {"done": set(), "active": "cache", "searches": 0, "reads": 0, "cached": "", "registry": False}
     box = st.empty()
@@ -317,9 +380,15 @@ def run_check(name: str, city: str, country: str, procedure: str, provider: str,
             state["active"] = ""
         box.markdown(steps_html(state), unsafe_allow_html=True)
 
-    kwargs = {"location": location} if "location" in inspect.signature(agent.run).parameters else {}
+    params = inspect.signature(agent.run).parameters
+    kwargs = {"location": location} if "location" in params else {}
+    if surgeon and "surgeon" in params:
+        kwargs["surgeon"] = surgeon
+    elif surgeon:  # an agent without the surgeon field: send one combined name
+        name = check_key(name, surgeon)
     target = name if kwargs or not location else f"{name}, {location}"
     result = agent.run(target, procedure, provider, on_event=on_event, use_cache=not fresh, **kwargs)
+    name = check_key(name, surgeon) if "surgeon" in kwargs else name
     if result.prompt_tokens:
         get_store().record_run()
     if result.report:
@@ -366,8 +435,17 @@ def render_report(result, query: dict):
         st.markdown("<div class='cg-sample'>" + esc(t("Sample report recorded {date} with {model}. Run your own "
                     "check above for fresh results.", date=query["sample"], model=result.model)) + "</div>",
                     unsafe_allow_html=True)
+    if getattr(advisor, "is_unmatched", lambda r: False)(report):
+        st.markdown("<div class='cg-notfound'><h2>🔍 " + t("No match found") + "</h2><p>"
+                    + t("We could not find {name} in the government registries or in public sources. Check the "
+                        "spelling, add the city, or try the other field (clinic or surgeon).",
+                        name="<b>" + esc(report.get("clinic_name") or query["name"]) + "</b>")
+                    + "</p></div>", unsafe_allow_html=True)
+        with st.expander(t("What was searched")):
+            st.code("\n".join(result.events) or "(no events)", language=None)
+        return
     st.markdown(
-        f"<div class='cg-verdict' style='background:{colour}'>{ring(risk['points'], colour)}<div>"
+        f"<div class='cg-verdict' style='background-color:{colour}'>{ring(risk['points'], colour)}<div>"
         f"<h2>{esc(title)} · {esc(report.get('clinic_name') or query['name'])}</h2>"
         f"<p>{where}{esc(t(query['procedure']))} · {esc(text)}</p>"
         f"<div class='cg-tags'>{''.join(f'<span class=cg-tag>{esc(t)}</span>' for t in tags)}</div></div></div>",
@@ -389,9 +467,9 @@ def render_report(result, query: dict):
             if f.get("status") == "concern" and f.get("severity"):
                 label += f" ({t(f['severity'])})"
             cols[i % 2].markdown(
-                f"<div class='cg-card'><h4><span class='cg-badge {cls}'>{icon}</span>"
-                f"{esc(check_label(f))} · <span style='font-weight:500'>"
-                f"{esc(label)}</span></h4><p>{esc(f.get('detail'))}</p>{sources_html(f.get('source_urls') or [])}"
+                f"<div class='cg-card {cls}'><h4><span class='cg-badge {cls}'>{icon}</span>"
+                f"{esc(check_label(f))}<em>{esc(label)}</em></h4>"
+                f"<p>{esc(f.get('detail'))}</p>{sources_html(f.get('source_urls') or [])}"
                 f"</div>", unsafe_allow_html=True)
     with tab_why:
         why = explain_score(report)
@@ -443,6 +521,8 @@ def render_advisor(result, query: dict):
         st.rerun()
     st.caption(t("Answers come only from this report and clinics already checked. No new research, not medical "
                  "advice."))
+    if getattr(advisor, "is_unmatched", lambda r: False)(result.report):
+        return  # nothing to discuss when nothing was found
     if not signed_in(st.session_state, required_password()):
         st.info(t("🔒 Sign in above to ask the advisor. The report itself is open to everyone."))
         return
@@ -475,9 +555,22 @@ def render_advisor(result, query: dict):
         st.session_state.chat += [{"role": "user", "content": q}, {"role": "assistant", "content": reply}]
 
 
-def fill_example(name: str, city: str, country: str, procedure: str):
-    st.session_state.update(f_name=name, f_city=city, f_country=country if country in FLAGS else "Other",
+def fill_example(name: str, city: str, country: str, procedure: str, surgeon: str = ""):
+    st.session_state.update(f_name=name, f_surgeon=surgeon, f_city=city,
+                            f_country=country if country in FLAGS else "Other",
                             f_procedure=procedure if procedure in PROCEDURES else "Other")
+
+
+def city_changed():
+    """Enter in the city field picks the country when the city is known (clinicguard/places.py)."""
+    if (c := country_for(st.session_state.get("f_city", ""))) and c in FLAGS:
+        st.session_state.f_country = c
+
+
+def check_key(name: str, surgeon: str) -> str:
+    """Same key as agent.run builds: clinic and surgeon (with a Dr. title) joined; used for cache lookups."""
+    doctor = agent.as_surgeon(surgeon) if hasattr(agent, "as_surgeon") else surgeon.strip()
+    return ", ".join(x for x in (name.strip(), doctor) if x)
 
 
 def reopen(name: str, procedure: str):
@@ -489,9 +582,9 @@ def reopen(name: str, procedure: str):
 def load_query_params():
     """A shared link (?clinic=...&city=...&country=...&procedure=...) pre-fills the form once."""
     qp = st.query_params
-    if qp.get("clinic") and not st.session_state.get("qp_loaded"):
+    if (qp.get("clinic") or qp.get("surgeon")) and not st.session_state.get("qp_loaded"):
         fill_example(qp.get("clinic", ""), qp.get("city", ""), qp.get("country", "Other"),
-                     qp.get("procedure", "Other"))
+                     qp.get("procedure", "Other"), qp.get("surgeon", ""))
         st.session_state.qp_loaded = True
 
 
@@ -566,10 +659,14 @@ if admin:
         fresh = st.checkbox(t("Fresh check (ignore saved evidence)"))
 
 with st.container(border=True):
-    name = st.text_input(t("Clinic or surgeon"), key="f_name",
-                         placeholder=t("e.g. Acibadem Maslak Hospital, or Op. Dr. Jane Doe"))
+    n1, n2 = st.columns(2)
+    name = n1.text_input(t("Clinic"), key="f_name", placeholder=t("e.g. Acibadem Maslak Hospital"))
+    surgeon = n2.text_input(t("Surgeon"), key="f_surgeon", placeholder=t("e.g. Op. Dr. Jane Doe"))
+    st.markdown("<div class='cg-note'>" + t("Fill in at least one. With both, the surgeon is checked at that clinic.")
+                + "</div>", unsafe_allow_html=True)
     c1, c2, c3 = st.columns(3)
-    city = c1.text_input(t("City"), key="f_city", placeholder="Istanbul")
+    city = c1.text_input(t("City"), key="f_city", placeholder="Istanbul", on_change=city_changed,
+                         help=t("Press Enter: a known city selects its country."))
     country = c2.selectbox(t("Country"), COUNTRIES, key="f_country", format_func=lambda c: f"{FLAGS[c]} {t(c)}")
     procedure = c3.selectbox(t("Procedure"), PROCEDURES, key="f_procedure", format_func=t)
     if country in REGISTRY_COUNTRIES:
@@ -595,24 +692,25 @@ if not has_result:
                       use_container_width=True, help=t("A real recorded check. No API key needed."))
 
 autorun = st.session_state.pop("autorun", False)
-if submitted and not name.strip():
-    st.warning(t("Enter a clinic or surgeon name first."))
-elif (submitted or autorun) and not signed_in(st.session_state, PASSWORD) \
-        and not fully_cached(name.strip(), procedure):
+key = check_key(name, surgeon)
+if submitted and not key:
+    st.warning(t("Enter a clinic or a surgeon name first."))
+elif (submitted or autorun) and not signed_in(st.session_state, PASSWORD) and not fully_cached(key, procedure):
     st.warning(t("Sign in to run a new check. Clinics checked recently open without signing in, and the sample "
                  "report shows a full result."))
     if samples:
         st.button(t("📄 See a sample report"), on_click=show_sample, args=(samples[0],), key="sample-after-signin")
 elif (submitted or autorun) and not admin and get_store().runs_today() >= DAILY_LIMIT \
-        and not fully_cached(name.strip(), procedure):
+        and not fully_cached(key, procedure):
     st.warning(t("Today's free checks are used up. Clinics checked recently still open instantly, and the "
                  "sample report shows a full result. New checks reopen tomorrow."))
     if samples:
         st.button(t("📄 See a sample report"), on_click=show_sample, args=(samples[0],), key="sample-after-limit")
 elif submitted or autorun:
     run_check(name.strip(), city.strip(), "" if country == "Other" else country, procedure, provider,
-              fresh and not autorun)
-    st.query_params.from_dict({k: v for k, v in {"clinic": name.strip(), "city": city.strip(),
+              fresh and not autorun, surgeon.strip())
+    st.query_params.from_dict({k: v for k, v in {"clinic": name.strip(), "surgeon": surgeon.strip(),
+                                                 "city": city.strip(),
                                                  "country": country, "procedure": procedure,
                                                  "lang": st.session_state.get("lang", "en")}.items() if v})
     has_result = "result" in st.session_state
@@ -660,7 +758,7 @@ else:
         f"<div class='cg-section' id='what-the-colours-mean'><h3>{t('What the colours mean')}</h3><p>"
         + t("Missing evidence is not proof of wrongdoing; it is a question to ask the clinic.")
         + "</p></div><div class='cg-legend'>"
-        + "".join(f"<div style='background:{LIGHTS[k][2]}'><b>{t(b)}</b><span>{t(sp)}</span></div>" for k, b, sp in [
+        + "".join(f"<div class='{k}'><b>{t(b)}</b><span>{t(sp)}</span></div>" for k, b, sp in [
             ("green", "🟢 Low risk", "Licence and surgeon verified, no serious concerns found."),
             ("yellow", "🟡 Ask before booking", "Key evidence missing or minor concerns. Ask the clinic the suggested questions."),
             ("red", "🔴 Serious concerns", "A serious, sourced concern or too little evidence to trust. Review the sources.")])

@@ -183,7 +183,7 @@ def test_ui_renders_in_turkish(tmp_path, monkeypatch):
     page = " ".join(m.value for m in at.markdown)
     assert "Bu klinik güvenli mi?" in page and "Nasıl çalışır" in page and "Renkler ne anlama gelir" in page
     assert "Is this clinic safe?" not in page and "How it works" not in page
-    assert at.text_input(key="f_name").label == "Klinik veya cerrah"
+    assert at.text_input(key="f_name").label == "Klinik" and at.text_input(key="f_surgeon").label == "Cerrah"
     assert at.button(key="run").label == "Güvenlik kontrolünü başlat"
     # AppTest cannot click while translated selectboxes are on the page (it re-matches their display values),
     # so the report page is opened by loading the sample into the session, as show_sample() does.

@@ -218,6 +218,22 @@ TR = {
     "Tummy tuck": "Karın germe", "BBL": "BBL (Brezilya popo kaldırma)", "Mommy makeover": "Anne estetiği",
     "Facelift": "Yüz germe", "Eyelid surgery": "Göz kapağı estetiği", "Dental veneers": "Diş kaplama",
     "Dental implants": "Diş implantı", "Gastric sleeve": "Tüp mide",
+    # search form: separate clinic and surgeon fields, city picks the country
+    "Clinic": "Klinik",
+    "Surgeon": "Cerrah",
+    "e.g. Acibadem Maslak Hospital": "örn. Acıbadem Maslak Hastanesi",
+    "e.g. Op. Dr. Jane Doe": "örn. Op. Dr. Ayşe Yılmaz",
+    "Fill in at least one. With both, the surgeon is checked at that clinic.": "En az birini doldurun. İkisi "
+                                                                               "birlikte yazılırsa cerrah o "
+                                                                               "klinikte kontrol edilir.",
+    "Press Enter: a known city selects its country.": "Enter'a basın: bilinen bir şehir ülkeyi kendiliğinden seçer.",
+    "Enter a clinic or a surgeon name first.": "Önce bir klinik ya da cerrah adı girin.",
+    "No match found": "Eşleşme bulunamadı",
+    "We could not find {name} in the government registries or in public sources. Check the spelling, add the "
+    "city, or try the other field (clinic or surgeon).": "{name} devlet kayıtlarında ve kamuya açık kaynaklarda "
+                                                         "bulunamadı. Yazımı kontrol edin, şehir ekleyin ya da diğer "
+                                                         "alanı (klinik veya cerrah) deneyin.",
+    "What was searched": "Nelere bakıldı",
     # access gate (auth.py)
     "🔒 New checks are invite-only during the beta. The sample report and clinics checked recently stay open to "
     "everyone.": "🔒 Beta sürecinde yeni kontroller davetle yapılabiliyor. Örnek rapor ve yakın zamanda kontrol edilen "
