@@ -206,6 +206,65 @@ div[data-testid="stExpander"] details { border-radius: 14px; border: 1px solid v
   padding: 1.3rem 1.5rem; margin: 1.2rem 0 1rem 0; box-shadow: 0 12px 30px rgba(11,37,64,.08); }
 .cg-notfound h2 { margin: 0 0 .4rem 0; padding: 0; font-size: 1.35rem; color: var(--navy); }
 .cg-notfound p { margin: 0; color: #3d4a58; }
+/* ---- motion: load-in, scroll reveal, hover (all off for prefers-reduced-motion) ---- */
+@keyframes cg-rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+@keyframes cg-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cg-pop { from { opacity: 0; transform: translateY(16px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes cg-flow { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; } }
+@keyframes cg-float { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-30px, -24px); } }
+@keyframes cg-float2 { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(26px, 18px); } }
+@keyframes cg-shine { from { transform: translateX(-120%) skewX(-18deg); opacity: 1; }
+  90% { opacity: 1; } to { transform: translateX(420%) skewX(-18deg); opacity: 0; } }
+@property --deg { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes cg-fill { from { --deg: 0deg; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .cg-hero { background-size: 180% 180%; animation: cg-flow 18s ease-in-out infinite; }
+  .cg-hero::after { animation: cg-float 11s ease-in-out infinite; }
+  .cg-hero::before { content: ""; position: absolute; width: 260px; height: 260px; left: 55%; top: -120px;
+    border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.16), transparent 65%);
+    animation: cg-float2 13s ease-in-out infinite; pointer-events: none; }
+  .cg-hero .eyebrow { animation: cg-rise .7s ease-out both; }
+  .cg-hero h1 { animation: cg-rise .8s .1s ease-out both; }
+  .cg-hero p { animation: cg-rise .8s .22s ease-out both; }
+  div[data-testid="stVerticalBlockBorderWrapper"]:has(.st-key-f_name),
+  div[data-testid="stLayoutWrapper"] > div[data-testid="stVerticalBlock"]:has(.st-key-f_name) {
+    animation: cg-pop .8s .3s ease-out both; }
+  .cg-nav { animation: cg-fade .6s ease-out both; }
+
+  /* report: verdict pops in, ring fills, a light sweeps across, cards follow one by one */
+  .cg-verdict { position: relative; overflow: hidden; animation: cg-pop .6s ease-out both; }
+  .cg-verdict::after { content: ""; position: absolute; top: 0; bottom: 0; width: 30%; left: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.28), transparent);
+    animation: cg-shine 1.6s .5s ease-in-out both; pointer-events: none; }
+  .cg-ring { background: conic-gradient(#fff var(--deg), rgba(255,255,255,.25) 0) !important;
+    animation: cg-fill 1.4s .25s cubic-bezier(.2,.8,.2,1) both; }
+  .cg-sum { animation: cg-rise .6s .2s ease-out both; }
+  .cg-card { animation: cg-rise .55s ease-out both; }
+  div[data-testid="stColumn"]:nth-child(2) .cg-card { animation-delay: .08s; }
+  div[data-testid="stElementContainer"]:nth-of-type(2) .cg-card { animation-delay: .16s; }
+  div[data-testid="stElementContainer"]:nth-of-type(3) .cg-card { animation-delay: .24s; }
+  .cg-notfound { animation: cg-pop .6s ease-out both; }
+
+  /* hover */
+  .cg-card:hover { transform: translateY(-2px); }
+  .cg-legend div { transition: transform .2s ease, box-shadow .2s ease; }
+  .cg-legend div:hover { transform: translateY(-3px); box-shadow: 0 12px 26px rgba(11,37,64,.1); }
+  .stButton button[kind="primary"] { position: relative; overflow: hidden; }
+  .stButton button[kind="primary"]::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.22), transparent);
+    transform: translateX(-150%) skewX(-18deg); transition: transform .6s ease; }
+  .stButton button[kind="primary"]:hover::after { transform: translateX(320%) skewX(-18deg); }
+
+  /* scroll reveal where the browser supports scroll-driven animations; elsewhere content is simply shown */
+  @supports (animation-timeline: view()) {
+    .cg-trust div, .cg-how div, .cg-legend div, .cg-section, div[data-testid="stMetric"], .cg-footer,
+    div[data-testid="stExpander"] {
+      /* finish once fully on screen, so the last items at the page bottom also end fully visible */
+      animation: cg-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+  }
+}
 @media (max-width: 760px) {
   .cg-hero { padding: 1.6rem 1.2rem 4rem 1.2rem; } .cg-hero h1 { font-size: 1.8rem; }
   .cg-trust, .cg-how { grid-template-columns: 1fr 1fr; } .cg-legend { grid-template-columns: 1fr; }
@@ -406,7 +465,8 @@ def show_sample(sample: dict):
 
 
 def ring(points: int, colour: str) -> str:
-    return (f"<div class='cg-ring' style='background:conic-gradient(#fff {points * 3.6}deg, "
+    # --deg drives the fill; CSS animates it from 0 (registered with @property), static where unsupported
+    return (f"<div class='cg-ring' style='--deg:{points * 3.6}deg; background:conic-gradient(#fff {points * 3.6}deg, "
             f"rgba(255,255,255,.25) 0)'><div style='background:{colour}'>{points}<small>/ 100</small></div></div>")
 
 
