@@ -246,6 +246,8 @@ TR = {
     "Dr. med. (Germany, Switzerland)": "Dr. med. (Almanya, İsviçre)",
     "Mr. (surgeon, UK and Ireland)": "Mr. (cerrah, İngiltere ve İrlanda)",
     "Ms. (surgeon, UK and Ireland)": "Ms. (cerrah, İngiltere ve İrlanda)",
+    "Translating the report…": "Rapor çevriliyor…",
+    "Translated automatically from the English report. Names and sources are unchanged.": "İngilizce rapordan otomatik olarak çevrildi. İsimler ve kaynaklar değiştirilmedi.",
     "No match found": "Eşleşme bulunamadı",
     "We could not find {name} in the government registries or in public sources. Check the spelling of the "
     "clinic and the surgeon, and add the city.": "{name} devlet kayıtlarında ve kamuya açık kaynaklarda "

@@ -217,5 +217,7 @@
  "Sign in to run a new check. Clinics checked recently open without signing in, and the sample report shows a full result.": "Melden Sie sich an, um eine neue Prüfung zu starten. Kürzlich geprüfte Kliniken lassen sich ohne Anmeldung öffnen, und der Beispielbericht zeigt ein vollständiges Ergebnis.",
  "🔒 Sign in above to ask the advisor. The report itself is open to everyone.": "🔒 Melden Sie sich oben an, um den Berater zu fragen. Der Bericht selbst ist für alle zugänglich.",
  "Ask": "Fragen",
- "⬇ Run log (cost, time, tokens)": "⬇ Laufprotokoll (Kosten, Zeit, Tokens)"
+ "⬇ Run log (cost, time, tokens)": "⬇ Laufprotokoll (Kosten, Zeit, Tokens)",
+ "Translating the report…": "Bericht wird übersetzt …",
+ "Translated automatically from the English report. Names and sources are unchanged.": "Automatisch aus dem englischen Bericht übersetzt. Namen und Quellen bleiben unverändert."
 }

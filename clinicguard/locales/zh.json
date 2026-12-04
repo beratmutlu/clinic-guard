@@ -217,5 +217,7 @@
  "Sign in to run a new check. Clinics checked recently open without signing in, and the sample report shows a full result.": "登录后可发起新的查询。近期已查询的诊所无需登录即可打开，示例报告会展示完整结果。",
  "🔒 Sign in above to ask the advisor. The report itself is open to everyone.": "🔒 请先在上方登录，再向顾问提问。报告本身对所有人开放。",
  "Ask": "提问",
- "⬇ Run log (cost, time, tokens)": "⬇ 运行日志（费用、时间、token）"
+ "⬇ Run log (cost, time, tokens)": "⬇ 运行日志（费用、时间、token）",
+ "Translating the report…": "正在翻译报告…",
+ "Translated automatically from the English report. Names and sources are unchanged.": "由英文报告自动翻译。名称和来源保持不变。"
 }
