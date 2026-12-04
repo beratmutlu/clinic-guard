@@ -9,6 +9,7 @@ from urllib.parse import urlparse
 import streamlit as st
 
 from clinicguard import advisor, agent, config, runlog
+from clinicguard.report_i18n import translate_report
 from clinicguard.auth import required_password, signed_in, try_sign_in
 from clinicguard.places import country_for
 from clinicguard.advisor import CHECK_LABELS, answer, compare, explain_score, report_markdown
@@ -507,6 +508,11 @@ def sources_html(urls: list[str]) -> str:
 
 def render_report(result, query: dict):
     report, risk = result.report, result.risk
+    lang = st.session_state.get("lang", "en")
+    original = report
+    if lang != "en" and not advisor.is_unmatched(report):
+        with st.spinner(t("Translating the report…")):
+            report = translate_report(report, lang, query.get("provider") or default_provider())
     title, text, colour = LIGHTS[risk["light"]]
     title, text = t(title), t(text)
     findings = report.get("findings", [])
@@ -541,8 +547,9 @@ def render_report(result, query: dict):
         unsafe_allow_html=True)
     if report.get("summary"):
         st.markdown(f"<div class='cg-sum'>{esc(report['summary'])}</div>", unsafe_allow_html=True)
-    if st.session_state.get("lang", "en") != "en":
-        st.caption(t("Report text comes from the sources and is shown in English."))
+    if lang != "en":
+        st.caption(t("Translated automatically from the English report. Names and sources are unchanged.")
+                   if report is not original else t("Report text comes from the sources and is shown in English."))
 
     tab_checks, tab_why, tab_ask, tab_src, tab_book = st.tabs(
         [t("Checks"), t("Why this score"), t("Questions for the clinic"), t("Sources ({n})", n=len(all_urls)),

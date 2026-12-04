@@ -217,5 +217,7 @@
  "Sign in to run a new check. Clinics checked recently open without signing in, and the sample report shows a full result.": "Войдите, чтобы начать новую проверку. Недавно проверенные клиники открываются без входа, а пример отчёта показывает полный результат.",
  "🔒 Sign in above to ask the advisor. The report itself is open to everyone.": "🔒 Войдите выше, чтобы задать вопрос консультанту. Сам отчёт доступен всем.",
  "Ask": "Спросить",
- "⬇ Run log (cost, time, tokens)": "⬇ Журнал запусков (стоимость, время, токены)"
+ "⬇ Run log (cost, time, tokens)": "⬇ Журнал запусков (стоимость, время, токены)",
+ "Translating the report…": "Переводим отчёт…",
+ "Translated automatically from the English report. Names and sources are unchanged.": "Автоматически переведено с английского отчёта. Имена и источники не изменены."
 }
