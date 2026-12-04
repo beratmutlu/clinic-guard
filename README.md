@@ -56,6 +56,9 @@ Before: `python -m clinicguard.registries refresh` once, and an empty or fresh `
 5. Access gate: set `CLINICGUARD_PASSWORD` in Secrets. Then a new check and the advisor ask for this shared
    password; the sample report and clinics checked recently stay open to everyone. Five wrong tries pause
    sign-in for a minute. With a password set, `?admin=1` works only after signing in.
+6. Run metrics (time, cost, tokens, verdict) are not shown to patients. Each check adds one line to
+   `data/run_log.jsonl` (path: `CLINICGUARD_RUN_LOG`); download it from Operator settings. Streamlit Cloud
+   wipes the disk on restart, so download it regularly. With `?admin=1` the report also shows the metrics.
 
 ## How it works
 - `clinicguard/agent.py`: tool-calling loop; the model chooses the checks, code enforces that every cited URL was really retrieved

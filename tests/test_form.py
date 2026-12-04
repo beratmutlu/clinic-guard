@@ -20,6 +20,13 @@ def test_city_picks_country():
 def test_surgeon_field_gets_a_title_only_when_missing():
     assert agent.as_surgeon("Abdullah Etöz") == "Dr. Abdullah Etöz"
     assert agent.as_surgeon("Op. Dr. Ayşe X") == "Op. Dr. Ayşe X" and agent.as_surgeon("  ") == ""
+    assert agent.as_surgeon("Mr. John Smith") == "Mr. John Smith"  # UK surgeons: no "Dr. Mr."
+
+
+def test_courtesy_title_still_counts_as_a_named_surgeon(monkeypatch, tmp_path):
+    r, prompt = run(monkeypatch, tmp_path, "Harley Clinic", "Mr. John Smith")
+    assert "Surgeon: Mr. John Smith" in prompt
+    assert [f["status"] for f in r.report["findings"] if f["check"] == "surgeon_credentials"] == ["verified"]
 
 
 class Client:
@@ -96,17 +103,36 @@ def _app(tmp_path, monkeypatch, result=None):
     return AppTest.from_file(APP, default_timeout=30), calls
 
 
-def test_form_city_enter_selects_country_and_needs_one_name(tmp_path, monkeypatch):
+def test_form_city_enter_selects_country_and_needs_clinic_and_surgeon(tmp_path, monkeypatch):
     at, calls = _app(tmp_path, monkeypatch)
     at.run()
     at.selectbox(key="w_country_en").select("Other").run()
     at.text_input(key="f_city").input("Antalya").run()
     assert at.selectbox(key="w_country_en").value == "Turkey"
     at.button(key="run").click().run()
-    assert any("Enter a clinic or a surgeon name first" in w.value for w in at.warning) and calls == []
+    assert any("Enter both the clinic and the surgeon" in w.value for w in at.warning) and calls == []
     at.text_input(key="f_surgeon").input("Abdullah Etöz").run()
+    at.button(key="run").click().run()  # a surgeon's name alone is not enough
+    assert any("Enter both" in w.value for w in at.warning) and calls == []
+    at.text_input(key="f_surgeon").input("").run()
+    at.text_input(key="f_name").input("Acibadem Maslak").run()
+    at.button(key="run").click().run()  # nor a clinic alone
+    assert any("Enter both" in w.value for w in at.warning) and calls == []
+    at.text_input(key="f_surgeon").input("Abdullah Etöz").run()
+    assert at.selectbox(key="f_title").options[:5] == ["Dr.", "Op. Dr.", "Uzm. Dr.", "Doç. Dr.", "Prof. Dr."]
+    at.selectbox(key="f_title").select("Op. Dr.").run()
     at.button(key="run").click().run()
-    assert not at.exception and calls and calls[0][1] == "Abdullah Etöz"
+    assert not at.exception and calls == [("Acibadem Maslak", "Op. Dr. Abdullah Etöz")]
+
+
+def test_title_typed_into_the_name_wins_and_shared_links_split_it(tmp_path, monkeypatch):
+    at, calls = _app(tmp_path, monkeypatch)
+    at.query_params.update(clinic="Acibadem Maslak", surgeon="Prof. Dr. Ayşe Kaya")
+    at.run()
+    assert at.selectbox(key="f_title").value == "Prof. Dr." and at.text_input(key="f_surgeon").value == "Ayşe Kaya"
+    at.text_input(key="f_surgeon").input("Doç. Dr. Ayşe Kaya").run()
+    at.button(key="run").click().run()
+    assert calls == [("Acibadem Maslak", "Doç. Dr. Ayşe Kaya")]
 
 
 def test_no_match_shows_not_found_instead_of_a_score(tmp_path, monkeypatch):
@@ -117,6 +143,7 @@ def test_no_match_shows_not_found_instead_of_a_score(tmp_path, monkeypatch):
     at, _ = _app(tmp_path, monkeypatch, result=nothing)
     at.run()
     at.text_input(key="f_name").input("Nowhere Clinic").run()
+    at.text_input(key="f_surgeon").input("Jane Doe").run()
     at.button(key="run").click().run()
     page = " ".join(m.value for m in at.markdown)
     assert not at.exception and "No match found" in page and "40" not in page.split("No match found")[1][:200]

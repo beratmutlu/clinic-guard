@@ -190,12 +190,14 @@
  "Clinic": "Clínica",
  "Surgeon": "Cirujano",
  "e.g. Acibadem Maslak Hospital": "p. ej., Hospital Acibadem Maslak",
- "e.g. Op. Dr. Jane Doe": "p. ej., Dra. Jane Doe",
- "Fill in at least one. With both, the surgeon is checked at that clinic.": "Completa al menos uno. Si indicas ambos, se comprueba al cirujano en esa clínica.",
+ "e.g. Jane Doe": "p. ej., Jane Doe",
+ "Enter both. Many surgeons share a name, so the clinic tells us which one you mean.": "Rellena ambos campos. Muchos cirujanos comparten nombre, así que la clínica nos indica a quién te refieres.",
  "Press Enter: a known city selects its country.": "Pulsa Intro: una ciudad conocida selecciona su país.",
- "Enter a clinic or a surgeon name first.": "Introduce primero el nombre de una clínica o de un cirujano.",
+ "Enter both the clinic and the surgeon's name.": "Introduce la clínica y el nombre del cirujano.",
+ "Title": "Título",
+ "Pick the title the clinic uses. Op. Dr. and Uzm. Dr. are Turkish specialist titles, Doç. Dr. is an associate professor; surgeons in the UK and Ireland go by Mr. or Ms.": "Elige el título que usa la clínica. Op. Dr. y Uzm. Dr. son títulos de especialista en Turquía, Doç. Dr. es profesor asociado; en el Reino Unido e Irlanda los cirujanos usan Mr. o Ms.",
  "No match found": "No se encontraron coincidencias",
- "We could not find {name} in the government registries or in public sources. Check the spelling, add the city, or try the other field (clinic or surgeon).": "No pudimos encontrar a {name} en los registros oficiales ni en fuentes públicas. Revisa la ortografía, añade la ciudad o prueba el otro campo (clínica o cirujano).",
+ "We could not find {name} in the government registries or in public sources. Check the spelling of the clinic and the surgeon, and add the city.": "No pudimos encontrar a {name} en los registros oficiales ni en fuentes públicas. Revisa cómo se escriben la clínica y el cirujano, y añade la ciudad.",
  "What was searched": "Qué se buscó",
  "🔒 New checks are invite-only during the beta. The sample report and clinics checked recently stay open to everyone.": "🔒 Durante la beta, las nuevas comprobaciones son solo con invitación. El informe de muestra y las clínicas comprobadas recientemente siguen abiertos para todos.",
  "Access password": "Contraseña de acceso",
@@ -205,5 +207,6 @@
  "Too many wrong passwords. Wait a minute and try again.": "Demasiados intentos con contraseña incorrecta. Espera un minuto e inténtalo de nuevo.",
  "Sign in to run a new check. Clinics checked recently open without signing in, and the sample report shows a full result.": "Inicia sesión para hacer una nueva comprobación. Las clínicas revisadas recientemente se abren sin iniciar sesión, y el informe de muestra muestra un resultado completo.",
  "🔒 Sign in above to ask the advisor. The report itself is open to everyone.": "🔒 Inicia sesión arriba para preguntar al asesor. El informe está abierto para todos.",
- "Ask": "Preguntar"
+ "Ask": "Preguntar",
+ "⬇ Run log (cost, time, tokens)": "⬇ Registro de ejecuciones (coste, tiempo, tokens)"
 }

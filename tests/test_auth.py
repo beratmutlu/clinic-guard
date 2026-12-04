@@ -46,6 +46,7 @@ def test_new_check_needs_sign_in(tmp_path, monkeypatch):
     at, calls = _app(tmp_path, monkeypatch)
     at.run()
     at.text_input(key="f_name").input("Some Clinic")
+    at.text_input(key="f_surgeon").input("Jane Doe")
     at.button(key="run").click().run()
     assert not at.exception and calls == []
     assert any("Sign in to run a new check" in w.value for w in at.warning)

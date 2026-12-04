@@ -190,12 +190,14 @@
  "Clinic": "Klinik",
  "Surgeon": "Chirurg",
  "e.g. Acibadem Maslak Hospital": "z. B. Acibadem Maslak Hospital",
- "e.g. Op. Dr. Jane Doe": "z. B. Op. Dr. Jane Doe",
- "Fill in at least one. With both, the surgeon is checked at that clinic.": "Füllen Sie mindestens eines aus. Wenn Sie beides angeben, wird der Chirurg in dieser Klinik geprüft.",
+ "e.g. Jane Doe": "z. B. Jane Doe",
+ "Enter both. Many surgeons share a name, so the clinic tells us which one you mean.": "Bitte beides ausfüllen. Viele Chirurgen tragen denselben Namen – die Klinik zeigt, wen Sie meinen.",
  "Press Enter: a known city selects its country.": "Drücken Sie Enter: Bei einer bekannten Stadt wird das Land automatisch ausgewählt.",
- "Enter a clinic or a surgeon name first.": "Geben Sie zuerst den Namen einer Klinik oder eines Chirurgen ein.",
+ "Enter both the clinic and the surgeon's name.": "Bitte geben Sie die Klinik und den Namen des Chirurgen ein.",
+ "Title": "Titel",
+ "Pick the title the clinic uses. Op. Dr. and Uzm. Dr. are Turkish specialist titles, Doç. Dr. is an associate professor; surgeons in the UK and Ireland go by Mr. or Ms.": "Wählen Sie den Titel, den die Klinik verwendet. Op. Dr. und Uzm. Dr. sind türkische Facharzttitel, Doç. Dr. ist ein außerordentlicher Professor; Chirurgen in Großbritannien und Irland tragen Mr. oder Ms.",
  "No match found": "Keine Übereinstimmung gefunden",
- "We could not find {name} in the government registries or in public sources. Check the spelling, add the city, or try the other field (clinic or surgeon).": "Wir konnten {name} weder in staatlichen Registern noch in öffentlichen Quellen finden. Prüfen Sie die Schreibweise, fügen Sie die Stadt hinzu oder versuchen Sie es im anderen Feld (Klinik oder Chirurg).",
+ "We could not find {name} in the government registries or in public sources. Check the spelling of the clinic and the surgeon, and add the city.": "Wir konnten {name} weder in staatlichen Registern noch in öffentlichen Quellen finden. Prüfen Sie die Schreibweise von Klinik und Chirurg und fügen Sie die Stadt hinzu.",
  "What was searched": "Was geprüft wurde",
  "🔒 New checks are invite-only during the beta. The sample report and clinics checked recently stay open to everyone.": "🔒 Während der Beta sind neue Checks nur mit Einladung möglich. Der Beispielbericht und kürzlich geprüfte Kliniken bleiben für alle zugänglich.",
  "Access password": "Zugangspasswort",
@@ -205,5 +207,6 @@
  "Too many wrong passwords. Wait a minute and try again.": "Zu viele falsche Passwörter. Warten Sie eine Minute und versuchen Sie es erneut.",
  "Sign in to run a new check. Clinics checked recently open without signing in, and the sample report shows a full result.": "Melden Sie sich an, um eine neue Prüfung zu starten. Kürzlich geprüfte Kliniken lassen sich ohne Anmeldung öffnen, und der Beispielbericht zeigt ein vollständiges Ergebnis.",
  "🔒 Sign in above to ask the advisor. The report itself is open to everyone.": "🔒 Melden Sie sich oben an, um den Berater zu fragen. Der Bericht selbst ist für alle zugänglich.",
- "Ask": "Fragen"
+ "Ask": "Fragen",
+ "⬇ Run log (cost, time, tokens)": "⬇ Laufprotokoll (Kosten, Zeit, Tokens)"
 }

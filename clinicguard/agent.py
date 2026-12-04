@@ -157,6 +157,7 @@ def _registry_hits(target: str, city: str | None = None, source: str | None = No
 
 
 SURGEON_TITLES = {"dr", "op", "prof", "doc", "uzm"}  # Dr., Op. Dr., Prof. Dr., Doç. Dr., Uzm. Dr.
+COURTESY_TITLES = {"mr", "ms", "mrs", "miss"}  # UK and Irish consultant surgeons drop "Dr."
 
 
 def looks_like_surgeon(target: str) -> bool:
@@ -167,7 +168,8 @@ def looks_like_surgeon(target: str) -> bool:
 def as_surgeon(name: str) -> str:
     """Name from the separate surgeon field, with a 'Dr.' title when none is given, so the surgeon rules apply."""
     name = name.strip()
-    return name if not name or names_surgeon(name) else f"Dr. {name}"
+    first = entity_key(name).split()[:1]
+    return name if not name or names_surgeon(name) or set(first) & COURTESY_TITLES else f"Dr. {name}"
 
 
 def names_surgeon(target: str) -> bool:
@@ -285,7 +287,7 @@ def run(target: str, procedure: str, provider_name: str = "nebius",
     if practice:
         emit("Registry: Ministry of Health lists this surgeon's private practice (authorisation only, not specialty)")
         cached = cached + [practice]
-    if not names_surgeon(target):  # never let the model pick a surgeon for the patient
+    if not surgeon and not names_surgeon(target):  # never let the model pick a surgeon for the patient
         cached = [f for f in cached if f["check"] != "surgeon_credentials"] + [NO_SURGEON]
         res.cached_checks = [c for c in res.cached_checks if c != "surgeon_credentials"]
         emit("No surgeon named: the report asks which surgeon will operate")

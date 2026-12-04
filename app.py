@@ -8,7 +8,7 @@ from urllib.parse import urlparse
 
 import streamlit as st
 
-from clinicguard import advisor, agent, config
+from clinicguard import advisor, agent, config, runlog
 from clinicguard.auth import required_password, signed_in, try_sign_in
 from clinicguard.places import country_for
 from clinicguard.advisor import CHECK_LABELS, answer, compare, explain_score, report_markdown
@@ -53,6 +53,9 @@ CHECKLIST = ["Get the operating surgeon's full name in writing and check it here
 EXAMPLES = [("Acibadem Maslak Hospital", "Istanbul", "Turkey", "Rhinoplasty"),
             ("Memorial Şişli Hospital", "Istanbul", "Turkey", "Hair transplant"),
             ("Medipol Mega Hospital", "Istanbul", "Turkey", "Breast augmentation")]
+# Surgeon titles, most common first. Op./Uzm. Dr. are Turkish specialist titles, Doç. Dr. an associate and
+# Dr. Öğr. Üyesi an assistant professor; UK and Irish consultant surgeons use Mr./Ms. instead of Dr.
+TITLES = ["Dr.", "Op. Dr.", "Uzm. Dr.", "Doç. Dr.", "Prof. Dr.", "Dr. Öğr. Üyesi", "Dr. med.", "Mr.", "Ms."]
 STEPS = [("cache", "Saved evidence"), ("registry", "Government registry"), ("search", "Searching sources"),
          ("read", "Reading primary sources"), ("verify", "Checking every citation"), ("score", "Scoring")]
 GOV_HINTS = (".gov.", "saglik.gov.tr", ".gov")
@@ -466,8 +469,9 @@ def run_check(name: str, city: str, country: str, procedure: str, provider: str,
         get_store().record_run()
     if result.report:
         box.empty()
-    st.session_state.update(result=result, query={"name": name, "location": location, "procedure": procedure,
-                                                  "provider": provider, "sample": False}, chat=[])
+    query = {"name": name, "location": location, "procedure": procedure, "provider": provider, "sample": False}
+    runlog.record(result, query)  # cost, time and tokens go to the owner's log, not on the patient's screen
+    st.session_state.update(result=result, query=query, chat=[])
 
 
 def show_sample(sample: dict):
@@ -512,7 +516,7 @@ def render_report(result, query: dict):
     if getattr(advisor, "is_unmatched", lambda r: False)(report):
         st.markdown("<div class='cg-notfound'><h2>🔍 " + t("No match found") + "</h2><p>"
                     + t("We could not find {name} in the government registries or in public sources. Check the "
-                        "spelling, add the city, or try the other field (clinic or surgeon).",
+                        "spelling of the clinic and the surgeon, and add the city.",
                         name="<b>" + esc(report.get("clinic_name") or query["name"]) + "</b>")
                     + "</p></div>", unsafe_allow_html=True)
         with st.expander(t("What was searched")):
@@ -567,11 +571,8 @@ def render_report(result, query: dict):
         for i, item in enumerate(CHECKLIST):
             st.checkbox(t(item), key=f"book-{i}")
 
-    c = st.columns([1, 1, 1, 1])
-    c[0].metric(t("Time"), f"{result.latency_s:.0f}s")
-    c[1].metric(t("Cost"), f"${result.cost_usd:.3f}")
-    c[2].metric(t("Tokens"), f"{(result.prompt_tokens + result.completion_tokens) / 1000:.0f}k")
-    c[3].metric(t("Cited & read"), "n/a" if result.grounded_ratio is None else f"{result.grounded_ratio:.0%}")
+    if admin:  # run metrics are for the product owner (also in data/run_log.jsonl), not for patients
+        render_metrics(result)
     slug = query["name"][:40].replace(" ", "-") or "report"
     d1, d2 = st.columns(2)
     d1.download_button(t("⬇ Report (Markdown)"), report_markdown(report, risk, query["location"]),
@@ -579,6 +580,14 @@ def render_report(result, query: dict):
     if export is not None and hasattr(export, "report_html"):
         d2.download_button(t("⬇ Report (HTML, printable)"), export.report_html(report, risk, query["location"]),
                            file_name=f"clinicguard-{slug}.html", mime="text/html", use_container_width=True)
+
+
+def render_metrics(result):
+    c = st.columns([1, 1, 1, 1])
+    c[0].metric(t("Time"), f"{result.latency_s:.0f}s")
+    c[1].metric(t("Cost"), f"${result.cost_usd:.3f}")
+    c[2].metric(t("Tokens"), f"{(result.prompt_tokens + result.completion_tokens) / 1000:.0f}k")
+    c[3].metric(t("Cited & read"), "n/a" if result.grounded_ratio is None else f"{result.grounded_ratio:.0%}")
     with st.expander(t("Investigation log")):
         st.code("\n".join(result.events) or "(no events)", language=None)
 
@@ -635,8 +644,27 @@ def render_advisor(result, query: dict):
         st.session_state.chat += [{"role": "user", "content": q}, {"role": "assistant", "content": reply}]
 
 
-def fill_example(name: str, city: str, country: str, procedure: str, surgeon: str = ""):
-    st.session_state.update(f_name=name, f_surgeon=surgeon, f_city=city)
+def split_title(full: str) -> tuple[str, str]:
+    """'Op. Dr. Jane Doe' -> ('Op. Dr.', 'Jane Doe'); a name without a known title keeps the default title."""
+    full = " ".join(full.split())
+    for title in sorted(TITLES, key=len, reverse=True):
+        if full.casefold().startswith(title.casefold() + " "):
+            return title, full[len(title):].strip()
+    return TITLES[0], full
+
+
+def full_surgeon(title: str, name: str) -> str:
+    """Title + name for the agent; a title the user typed into the name field wins over the picker."""
+    name = " ".join(name.split())
+    if not name:
+        return ""
+    return name if split_title(name)[1] != name or agent.as_surgeon(name) == name else f"{title} {name}"
+
+
+def fill_example(name: str, city: str, country: str, procedure: str, surgeon: str | None = None):
+    st.session_state.update(f_name=name, f_city=city)
+    if surgeon is not None:  # the example buttons fill the clinic only and keep a surgeon already typed
+        st.session_state.f_title, st.session_state.f_surgeon = split_title(surgeon)
     set_choice("country", country if country in FLAGS else "Other")
     set_choice("procedure", procedure if procedure in PROCEDURES else "Other")
 
@@ -677,7 +705,7 @@ def check_key(name: str, surgeon: str) -> str:
 
 def reopen(name: str, procedure: str):
     """Open a recent check: saved evidence is reused, so it is instant and free while it is fresh."""
-    fill_example(name, "", "Other", procedure)
+    fill_example(name, "", "Other", procedure, "")  # the saved name already holds clinic and surgeon
     st.session_state.autorun = True
 
 
@@ -762,13 +790,22 @@ if admin:
         provider = st.radio(t("Model"), config.PROVIDERS, index=config.PROVIDERS.index(provider), horizontal=True,
                             format_func=lambda p: f"{p}: {config.provider(p).model or 'not set'}")
         fresh = st.checkbox(t("Fresh check (ignore saved evidence)"))
+        if log := runlog.read_text():
+            st.download_button(t("⬇ Run log (cost, time, tokens)"), log, file_name="clinicguard-run-log.jsonl",
+                               mime="application/json", key="run-log")
 
 with st.container(border=True):
-    n1, n2 = st.columns(2)
+    n1, n2, n3 = st.columns([5, 2, 4])
     name = n1.text_input(t("Clinic"), key="f_name", placeholder=t("e.g. Acibadem Maslak Hospital"))
-    surgeon = n2.text_input(t("Surgeon"), key="f_surgeon", placeholder=t("e.g. Op. Dr. Jane Doe"))
-    st.markdown("<div class='cg-note'>" + t("Fill in at least one. With both, the surgeon is checked at that clinic.")
-                + "</div>", unsafe_allow_html=True)
+    if st.session_state.get("f_title") not in TITLES:
+        st.session_state.f_title = TITLES[0]
+    title = n2.selectbox(t("Title"), TITLES, key="f_title",
+                         help=t("Pick the title the clinic uses. Op. Dr. and Uzm. Dr. are Turkish specialist titles, "
+                                "Doç. Dr. is an associate professor; surgeons in the UK and Ireland go by Mr. or Ms."))
+    surgeon_name = n3.text_input(t("Surgeon"), key="f_surgeon", placeholder=t("e.g. Jane Doe"))
+    surgeon = full_surgeon(title, surgeon_name)
+    st.markdown("<div class='cg-note'>" + t("Enter both. Many surgeons share a name, so the clinic tells us which "
+                                            "one you mean.") + "</div>", unsafe_allow_html=True)
     c1, c2, c3 = st.columns(3)
     city = c1.text_input(t("City"), key="f_city", placeholder="Istanbul", on_change=city_changed,
                          help=t("Press Enter: a known city selects its country."))
@@ -798,8 +835,8 @@ if not has_result:
 
 autorun = st.session_state.pop("autorun", False)
 key = check_key(name, surgeon)
-if submitted and not key:
-    st.warning(t("Enter a clinic or a surgeon name first."))
+if submitted and not (name.strip() and surgeon):  # a surgeon's name alone can match thousands of people
+    st.warning(t("Enter both the clinic and the surgeon's name."))
 elif (submitted or autorun) and not signed_in(st.session_state, PASSWORD) and not fully_cached(key, procedure):
     st.warning(t("Sign in to run a new check. Clinics checked recently open without signing in, and the sample "
                  "report shows a full result."))
@@ -813,8 +850,8 @@ elif (submitted or autorun) and not admin and get_store().runs_today() >= DAILY_
         st.button(t("📄 See a sample report"), on_click=show_sample, args=(samples[0],), key="sample-after-limit")
 elif submitted or autorun:
     run_check(name.strip(), city.strip(), "" if country == "Other" else country, procedure, provider,
-              fresh and not autorun, surgeon.strip())
-    st.query_params.from_dict({k: v for k, v in {"clinic": name.strip(), "surgeon": surgeon.strip(),
+              fresh and not autorun, surgeon)
+    st.query_params.from_dict({k: v for k, v in {"clinic": name.strip(), "surgeon": surgeon,
                                                  "city": city.strip(),
                                                  "country": country, "procedure": procedure,
                                                  "lang": st.session_state.get("lang", "en")}.items() if v})
