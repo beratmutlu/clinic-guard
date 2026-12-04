@@ -229,17 +229,22 @@ TR = {
     "Clinic": "Klinik",
     "Surgeon": "Cerrah",
     "e.g. Acibadem Maslak Hospital": "örn. Acıbadem Maslak Hastanesi",
-    "e.g. Op. Dr. Jane Doe": "örn. Op. Dr. Ayşe Yılmaz",
-    "Fill in at least one. With both, the surgeon is checked at that clinic.": "En az birini doldurun. İkisi "
-                                                                               "birlikte yazılırsa cerrah o "
-                                                                               "klinikte kontrol edilir.",
+    "e.g. Jane Doe": "örn. Ayşe Yılmaz",
+    "Enter both. Many surgeons share a name, so the clinic tells us which one you mean.":
+        "İkisini de girin. Aynı adı taşıyan çok sayıda cerrah olabilir; klinik, hangisini kastettiğinizi belirler.",
     "Press Enter: a known city selects its country.": "Enter'a basın: bilinen bir şehir ülkeyi kendiliğinden seçer.",
-    "Enter a clinic or a surgeon name first.": "Önce bir klinik ya da cerrah adı girin.",
+    "Enter both the clinic and the surgeon's name.": "Hem kliniği hem de cerrahın adını girin.",
+    "Title": "Unvan",
+    "⬇ Run log (cost, time, tokens)": "⬇ Çalıştırma kaydı (maliyet, süre, token)",
+    "Pick the title the clinic uses. Op. Dr. and Uzm. Dr. are Turkish specialist titles, Doç. Dr. is an "
+    "associate professor; surgeons in the UK and Ireland go by Mr. or Ms.":
+        "Kliniğin kullandığı unvanı seçin. Op. Dr. ve Uzm. Dr. Türkiye'deki uzmanlık unvanlarıdır, Doç. Dr. doçent "
+        "demektir; İngiltere ve İrlanda'da cerrahlar Mr. veya Ms. unvanını kullanır.",
     "No match found": "Eşleşme bulunamadı",
-    "We could not find {name} in the government registries or in public sources. Check the spelling, add the "
-    "city, or try the other field (clinic or surgeon).": "{name} devlet kayıtlarında ve kamuya açık kaynaklarda "
-                                                         "bulunamadı. Yazımı kontrol edin, şehir ekleyin ya da diğer "
-                                                         "alanı (klinik veya cerrah) deneyin.",
+    "We could not find {name} in the government registries or in public sources. Check the spelling of the "
+    "clinic and the surgeon, and add the city.": "{name} devlet kayıtlarında ve kamuya açık kaynaklarda "
+                                                 "bulunamadı. Klinik ve cerrah adının yazımını kontrol edin, şehri "
+                                                 "de ekleyin.",
     "What was searched": "Nelere bakıldı",
     # access gate (auth.py)
     "🔒 New checks are invite-only during the beta. The sample report and clinics checked recently stay open to "

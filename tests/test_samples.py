@@ -213,6 +213,7 @@ def test_daily_limit_blocks_new_research_but_not_cached_clinics(tmp_path, monkey
                                                                                         error="stop"))
     at = _app(tmp_path, monkeypatch).run()
     at.text_input(key="f_name").input("Brand New Clinic")
+    at.text_input(key="f_surgeon").input("Jane Doe")
     at.button(key="run").click().run()
     assert not at.exception and not calls
     assert any("free checks are used up" in w.value for w in at.warning)

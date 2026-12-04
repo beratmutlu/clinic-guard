@@ -190,12 +190,14 @@
  "Clinic": "Клиника",
  "Surgeon": "Хирург",
  "e.g. Acibadem Maslak Hospital": "например, Acibadem Maslak Hospital",
- "e.g. Op. Dr. Jane Doe": "например, Op. Dr. Jane Doe",
- "Fill in at least one. With both, the surgeon is checked at that clinic.": "Заполните хотя бы одно поле. Если заполнены оба, хирург проверяется в этой клинике.",
+ "e.g. Jane Doe": "например, Jane Doe",
+ "Enter both. Many surgeons share a name, so the clinic tells us which one you mean.": "Заполните оба поля. У многих хирургов одинаковые имена, поэтому клиника помогает понять, кого вы имеете в виду.",
  "Press Enter: a known city selects its country.": "Нажмите Enter: если город известен, страна выберется автоматически.",
- "Enter a clinic or a surgeon name first.": "Сначала введите название клиники или имя хирурга.",
+ "Enter both the clinic and the surgeon's name.": "Введите и клинику, и имя хирурга.",
+ "Title": "Звание",
+ "Pick the title the clinic uses. Op. Dr. and Uzm. Dr. are Turkish specialist titles, Doç. Dr. is an associate professor; surgeons in the UK and Ireland go by Mr. or Ms.": "Выберите звание, которое указывает клиника. Op. Dr. и Uzm. Dr. — турецкие звания врача-специалиста, Doç. Dr. — доцент; хирурги в Великобритании и Ирландии используют Mr. или Ms.",
  "No match found": "Совпадений не найдено",
- "We could not find {name} in the government registries or in public sources. Check the spelling, add the city, or try the other field (clinic or surgeon).": "Мы не нашли {name} в государственных реестрах или открытых источниках. Проверьте написание, добавьте город или попробуйте другое поле (клиника или хирург).",
+ "We could not find {name} in the government registries or in public sources. Check the spelling of the clinic and the surgeon, and add the city.": "Мы не нашли {name} в государственных реестрах или открытых источниках. Проверьте написание клиники и имени хирурга и добавьте город.",
  "What was searched": "Что проверялось",
  "🔒 New checks are invite-only during the beta. The sample report and clinics checked recently stay open to everyone.": "🔒 Во время бета-тестирования новые проверки доступны только по приглашению. Пример отчёта и недавно проверенные клиники остаются открытыми для всех.",
  "Access password": "Пароль доступа",
@@ -205,5 +207,6 @@
  "Too many wrong passwords. Wait a minute and try again.": "Слишком много неверных попыток. Подождите минуту и попробуйте снова.",
  "Sign in to run a new check. Clinics checked recently open without signing in, and the sample report shows a full result.": "Войдите, чтобы начать новую проверку. Недавно проверенные клиники открываются без входа, а пример отчёта показывает полный результат.",
  "🔒 Sign in above to ask the advisor. The report itself is open to everyone.": "🔒 Войдите выше, чтобы задать вопрос консультанту. Сам отчёт доступен всем.",
- "Ask": "Спросить"
+ "Ask": "Спросить",
+ "⬇ Run log (cost, time, tokens)": "⬇ Журнал запусков (стоимость, время, токены)"
 }
