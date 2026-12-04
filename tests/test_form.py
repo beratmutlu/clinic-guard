@@ -119,17 +119,42 @@ def test_form_city_enter_selects_country_and_needs_clinic_and_surgeon(tmp_path, 
     at.button(key="run").click().run()  # nor a clinic alone
     assert any("Enter both" in w.value for w in at.warning) and calls == []
     at.text_input(key="f_surgeon").input("Abdullah Etöz").run()
-    assert at.selectbox(key="f_title").options[:5] == ["Dr.", "Op. Dr.", "Uzm. Dr.", "Doç. Dr.", "Prof. Dr."]
-    at.selectbox(key="f_title").select("Op. Dr.").run()
+    assert at.selectbox(key="w_title_en").options[:4] == ["Dr.", "Prof. Dr.", "Assoc. Prof. Dr.", "Asst. Prof. Dr."]
+    at.selectbox(key="w_title_en").select("Op. Dr.").run()
     at.button(key="run").click().run()
     assert not at.exception and calls == [("Acibadem Maslak", "Op. Dr. Abdullah Etöz")]
 
 
+def test_titles_are_shown_in_the_ui_language(tmp_path, monkeypatch):
+    shown = {"en": "Assoc. Prof. Dr.", "tr": "Doç. Dr.", "de": "Assoz. Prof. Dr.", "ru": "Доцент",
+             "es": "Prof. Titular Dr.", "zh": "副教授"}
+    for code, label in shown.items():  # a fresh page per language (AppTest cannot re-send a relabelled box)
+        at, _ = _app(tmp_path, monkeypatch)
+        at.session_state["lang"] = code
+        at.session_state["f_title"] = "Assoc. Prof. Dr."  # a title picked before switching language
+        at.run()
+        box = at.selectbox(key=f"w_title_{code}")
+        assert box.options[2] == label and at.session_state[f"w_title_{code}"] == "Assoc. Prof. Dr.", code
+        if code == "zh":
+            assert not any(o.startswith(("Doç", "Dr. Öğr")) for o in box.options)
+
+
+def test_the_agent_gets_one_spelling_whatever_the_language(tmp_path, monkeypatch):
+    at, calls = _app(tmp_path, monkeypatch)
+    at.session_state["lang"] = "en"
+    at.run()
+    at.selectbox(key="w_title_en").select("Assoc. Prof. Dr.").run()
+    at.text_input(key="f_name").input("Acibadem Maslak").run()
+    at.text_input(key="f_surgeon").input("Ayşe Kaya").run()
+    at.button(key="run").click().run()
+    assert calls == [("Acibadem Maslak", "Assoc. Prof. Dr. Ayşe Kaya")]
+
+
 def test_title_typed_into_the_name_wins_and_shared_links_split_it(tmp_path, monkeypatch):
     at, calls = _app(tmp_path, monkeypatch)
-    at.query_params.update(clinic="Acibadem Maslak", surgeon="Prof. Dr. Ayşe Kaya")
+    at.query_params.update(clinic="Acibadem Maslak", surgeon="Prof. Dr. Ayşe Kaya")  # links keep any spelling
     at.run()
-    assert at.selectbox(key="f_title").value == "Prof. Dr." and at.text_input(key="f_surgeon").value == "Ayşe Kaya"
+    assert at.selectbox(key="w_title_en").value == "Prof. Dr." and at.text_input(key="f_surgeon").value == "Ayşe Kaya"
     at.text_input(key="f_surgeon").input("Doç. Dr. Ayşe Kaya").run()
     at.button(key="run").click().run()
     assert calls == [("Acibadem Maslak", "Doç. Dr. Ayşe Kaya")]

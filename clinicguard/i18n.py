@@ -236,10 +236,16 @@ TR = {
     "Enter both the clinic and the surgeon's name.": "Hem kliniği hem de cerrahın adını girin.",
     "Title": "Unvan",
     "⬇ Run log (cost, time, tokens)": "⬇ Çalıştırma kaydı (maliyet, süre, token)",
-    "Pick the title the clinic uses. Op. Dr. and Uzm. Dr. are Turkish specialist titles, Doç. Dr. is an "
-    "associate professor; surgeons in the UK and Ireland go by Mr. or Ms.":
-        "Kliniğin kullandığı unvanı seçin. Op. Dr. ve Uzm. Dr. Türkiye'deki uzmanlık unvanlarıdır, Doç. Dr. doçent "
-        "demektir; İngiltere ve İrlanda'da cerrahlar Mr. veya Ms. unvanını kullanır.",
+    "Pick the surgeon's title as the clinic writes it.": "Cerrahın unvanını kliniğin yazdığı gibi seçin.",
+    "Dr.": "Dr.",
+    "Prof. Dr.": "Prof. Dr.",
+    "Assoc. Prof. Dr.": "Doç. Dr.",
+    "Asst. Prof. Dr.": "Dr. Öğr. Üyesi",
+    "Op. Dr. (surgeon, Turkey)": "Op. Dr.",
+    "Uzm. Dr. (specialist, Turkey)": "Uzm. Dr.",
+    "Dr. med. (Germany, Switzerland)": "Dr. med. (Almanya, İsviçre)",
+    "Mr. (surgeon, UK and Ireland)": "Mr. (cerrah, İngiltere ve İrlanda)",
+    "Ms. (surgeon, UK and Ireland)": "Ms. (cerrah, İngiltere ve İrlanda)",
     "No match found": "Eşleşme bulunamadı",
     "We could not find {name} in the government registries or in public sources. Check the spelling of the "
     "clinic and the surgeon, and add the city.": "{name} devlet kayıtlarında ve kamuya açık kaynaklarda "
