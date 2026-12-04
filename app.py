@@ -53,9 +53,17 @@ CHECKLIST = ["Get the operating surgeon's full name in writing and check it here
 EXAMPLES = [("Acibadem Maslak Hospital", "Istanbul", "Turkey", "Rhinoplasty"),
             ("Memorial Şişli Hospital", "Istanbul", "Turkey", "Hair transplant"),
             ("Medipol Mega Hospital", "Istanbul", "Turkey", "Breast augmentation")]
-# Surgeon titles, most common first. Op./Uzm. Dr. are Turkish specialist titles, Doç. Dr. an associate and
-# Dr. Öğr. Üyesi an assistant professor; UK and Irish consultant surgeons use Mr./Ms. instead of Dr.
-TITLES = ["Dr.", "Op. Dr.", "Uzm. Dr.", "Doç. Dr.", "Prof. Dr.", "Dr. Öğr. Üyesi", "Dr. med.", "Mr.", "Ms."]
+# Surgeon titles: the value the agent receives -> the English label (translated per UI language, so a Turkish
+# user sees "Doç. Dr." and a Chinese user "副教授" for the same title). Op./Uzm. Dr. are Turkish specialist
+# titles; UK and Irish consultant surgeons use Mr./Ms. instead of Dr.
+TITLES = {"Dr.": "Dr.", "Prof. Dr.": "Prof. Dr.", "Assoc. Prof. Dr.": "Assoc. Prof. Dr.",
+          "Asst. Prof. Dr.": "Asst. Prof. Dr.", "Op. Dr.": "Op. Dr. (surgeon, Turkey)",
+          "Uzm. Dr.": "Uzm. Dr. (specialist, Turkey)", "Dr. med.": "Dr. med. (Germany, Switzerland)",
+          "Mr.": "Mr. (surgeon, UK and Ireland)", "Ms.": "Ms. (surgeon, UK and Ireland)"}
+# Local spellings people type or paste in links, mapped to the value above
+TITLE_ALIASES = {**{v: v for v in TITLES}, "Doç. Dr.": "Assoc. Prof. Dr.", "Doc. Dr.": "Assoc. Prof. Dr.",
+                 "Dr. Öğr. Üyesi": "Asst. Prof. Dr.", "Yrd. Doç. Dr.": "Asst. Prof. Dr.",
+                 "Assoc. Prof.": "Assoc. Prof. Dr.", "Asst. Prof.": "Asst. Prof. Dr.", "Prof.": "Prof. Dr."}
 STEPS = [("cache", "Saved evidence"), ("registry", "Government registry"), ("search", "Searching sources"),
          ("read", "Reading primary sources"), ("verify", "Checking every citation"), ("score", "Scoring")]
 GOV_HINTS = (".gov.", "saglik.gov.tr", ".gov")
@@ -177,6 +185,9 @@ ul.cg-steps li.active .cg-dot { border-color: transparent; }
   padding: .3rem .75rem; border-radius: 999px; opacity: 1; font-weight: 600; }
 .cg-hero h1, .cg-hero p { position: relative; z-index: 1; }
 .stTextInput input, .stSelectbox div[data-baseweb="select"] > div { border-radius: 12px !important; }
+/* open select menus: at least 320px wide so long titles ("Mr. (surgeon, UK and Ireland)") are not cut */
+div[data-testid="stSelectboxVirtualDropdown"] { min-width: min(320px, 92vw); }
+div[data-testid="stSelectboxVirtualDropdown"] [role="option"] { white-space: normal; }
 .stTextInput input:focus { box-shadow: 0 0 0 3px rgba(29,90,135,.18) !important; }
 .stButton button[kind="primary"] { box-shadow: 0 8px 20px rgba(11,37,64,.25); transition: all .15s ease; }
 .stButton button[kind="primary"]:hover { transform: translateY(-1px); box-shadow: 0 12px 26px rgba(11,37,64,.3); }
@@ -647,10 +658,10 @@ def render_advisor(result, query: dict):
 def split_title(full: str) -> tuple[str, str]:
     """'Op. Dr. Jane Doe' -> ('Op. Dr.', 'Jane Doe'); a name without a known title keeps the default title."""
     full = " ".join(full.split())
-    for title in sorted(TITLES, key=len, reverse=True):
-        if full.casefold().startswith(title.casefold() + " "):
-            return title, full[len(title):].strip()
-    return TITLES[0], full
+    for alias in sorted(TITLE_ALIASES, key=len, reverse=True):
+        if full.casefold().startswith(alias.casefold() + " "):
+            return TITLE_ALIASES[alias], full[len(alias):].strip()
+    return "Dr.", full
 
 
 def full_surgeon(title: str, name: str) -> str:
@@ -664,7 +675,8 @@ def full_surgeon(title: str, name: str) -> str:
 def fill_example(name: str, city: str, country: str, procedure: str, surgeon: str | None = None):
     st.session_state.update(f_name=name, f_city=city)
     if surgeon is not None:  # the example buttons fill the clinic only and keep a surgeon already typed
-        st.session_state.f_title, st.session_state.f_surgeon = split_title(surgeon)
+        title, st.session_state.f_surgeon = split_title(surgeon)
+        set_choice("title", title)
     set_choice("country", country if country in FLAGS else "Other")
     set_choice("procedure", procedure if procedure in PROCEDURES else "Other")
 
@@ -682,11 +694,14 @@ def set_choice(field: str, value: str):
         st.session_state.pop(f"w_{field}_{code}", None)
 
 
-def choice_box(col, field: str, label: str, options: list[str], default: str, fmt):
+def choice_box(col, field: str, label: str, options: list[str], default: str, fmt, help: str | None = None):
     key = choice_key(field)
+    if st.session_state.get(key, st.session_state.get(f"f_{field}", default)) not in options:
+        st.session_state.pop(key, None)
+        st.session_state[f"f_{field}"] = default
     if key not in st.session_state:
         st.session_state[key] = st.session_state.get(f"f_{field}", default)
-    value = col.selectbox(label, options, key=key, format_func=fmt)
+    value = col.selectbox(label, options, key=key, format_func=fmt, help=help)
     st.session_state[f"f_{field}"] = value
     return value
 
@@ -797,11 +812,8 @@ if admin:
 with st.container(border=True):
     n1, n2, n3 = st.columns([5, 2, 4])
     name = n1.text_input(t("Clinic"), key="f_name", placeholder=t("e.g. Acibadem Maslak Hospital"))
-    if st.session_state.get("f_title") not in TITLES:
-        st.session_state.f_title = TITLES[0]
-    title = n2.selectbox(t("Title"), TITLES, key="f_title",
-                         help=t("Pick the title the clinic uses. Op. Dr. and Uzm. Dr. are Turkish specialist titles, "
-                                "Doç. Dr. is an associate professor; surgeons in the UK and Ireland go by Mr. or Ms."))
+    title = choice_box(n2, "title", t("Title"), list(TITLES), "Dr.", lambda v: t(TITLES[v]),
+                       help=t("Pick the surgeon's title as the clinic writes it."))
     surgeon_name = n3.text_input(t("Surgeon"), key="f_surgeon", placeholder=t("e.g. Jane Doe"))
     surgeon = full_surgeon(title, surgeon_name)
     st.markdown("<div class='cg-note'>" + t("Enter both. Many surgeons share a name, so the clinic tells us which "
