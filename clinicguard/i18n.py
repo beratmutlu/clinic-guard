@@ -248,6 +248,10 @@ TR = {
     "Ms. (surgeon, UK and Ireland)": "Ms. (cerrah, İngiltere ve İrlanda)",
     "Translating the report…": "Rapor çevriliyor…",
     "Translated automatically from the English report. Names and sources are unchanged.": "İngilizce rapordan otomatik olarak çevrildi. İsimler ve kaynaklar değiştirilmedi.",
+    "Looking for the surgeon at this clinic…": "Cerrah bu klinikte aranıyor…",
+    "We found {n} doctors with this name. Which one do you mean?": "Bu isimde {n} doktor bulduk. Hangisini kastediyorsunuz?",
+    "Check this surgeon": "Bu cerrahı kontrol et",
+    "None of these: check the name as I typed it": "Hiçbiri değil: yazdığım ismi kontrol et",
     "No match found": "Eşleşme bulunamadı",
     "We could not find {name} in the government registries or in public sources. Check the spelling of the "
     "clinic and the surgeon, and add the city.": "{name} devlet kayıtlarında ve kamuya açık kaynaklarda "

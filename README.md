@@ -63,6 +63,8 @@ Before: `python -m clinicguard.registries refresh` once, and an empty or fresh `
 ## How it works
 - `clinicguard/agent.py`: tool-calling loop; the model chooses the checks, code enforces that every cited URL was really retrieved
 - `clinicguard/scoring.py`: deterministic risk score from the evidence
+- `clinicguard/surgeons.py`: before a new check, lists same-name doctors at the clinic; with two or more the patient picks one
+- `clinicguard/report_i18n.py`: translates a finished report into the UI language once and caches it
 - `clinicguard/store.py`: evidence store; findings reused until their TTL expires
 - `clinicguard/registries.py`: Ministry of Health registry, checked before the model
 - `clinicguard/advisor.py`: score explanation, comparison, report export and the advisor chat

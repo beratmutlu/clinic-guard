@@ -17,3 +17,9 @@ def private_run_log(monkeypatch, tmp_path):
 def no_report_translation_calls(monkeypatch):
     """App tests never call a model to translate a report; tests/test_report_i18n.py tests the real function."""
     monkeypatch.setattr("clinicguard.report_i18n.translate_report", lambda report, *a, **k: report)
+
+
+@pytest.fixture(autouse=True)
+def no_surgeon_search(monkeypatch):
+    """App tests never search for same-name surgeons; tests/test_surgeons.py tests the real function."""
+    monkeypatch.setattr("clinicguard.surgeons.find_candidates", lambda *a, **k: [])

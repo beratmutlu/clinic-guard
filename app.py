@@ -8,7 +8,7 @@ from urllib.parse import urlparse
 
 import streamlit as st
 
-from clinicguard import advisor, agent, config, runlog
+from clinicguard import advisor, agent, config, runlog, surgeons
 from clinicguard.report_i18n import translate_report
 from clinicguard.auth import required_password, signed_in, try_sign_in
 from clinicguard.places import country_for
@@ -233,6 +233,11 @@ div[data-testid="stExpander"] details { border-radius: 14px; border: 1px solid v
 .cg-sample { border-radius: 12px; }
 .cg-notfound { background: #fff; border: 1px solid var(--line); border-left: 5px solid #5f6b7a; border-radius: 18px;
   padding: 1.3rem 1.5rem; margin: 1.2rem 0 1rem 0; box-shadow: 0 12px 30px rgba(11,37,64,.08); }
+.cg-pick h2 { font-size: 1.3rem; color: var(--navy); margin: 1.2rem 0 .6rem 0; padding: 0; }
+.cg-cand { display: flex; flex-direction: column; gap: .2rem; margin-bottom: .5rem; }
+.cg-cand b { font-size: 1.05rem; color: var(--navy); }
+.cg-cand span { color: var(--muted); font-size: .92rem; }
+.cg-cand a { font-size: .85rem; text-decoration: none; }
 .cg-notfound h2 { margin: 0 0 .4rem 0; padding: 0; font-size: 1.35rem; color: var(--navy); }
 .cg-notfound p { margin: 0; color: #3d4a58; }
 /* ---- motion: load-in, scroll reveal, hover (all off for prefers-reduced-motion) ---- */
@@ -761,8 +766,41 @@ def render_sign_in(password: str):
                 st.error(t("Wrong password."))
 
 
+def find_surgeons(clinic: str, surgeon: str, location: str, provider: str) -> list[dict]:
+    """Doctors at this clinic who match the typed name (one quick search + one short model call)."""
+    with st.spinner(t("Looking for the surgeon at this clinic…")):
+        return surgeons.find_candidates(clinic, surgeon, location, provider, lang=st.session_state.get("lang", "en"))
+
+
+def choose_surgeon(c: dict | None, typed: str):
+    """Button callback: put the chosen doctor into the form and start the check with them."""
+    if c is None:
+        st.session_state.picked = typed
+        return
+    title = TITLE_ALIASES.get(c.get("title") or "", st.session_state.get("f_title", "Dr."))
+    set_choice("title", title)
+    st.session_state.f_surgeon = c["name"]
+    st.session_state.picked = surgeons.full_name(c, title)
+
+
+def render_pick(pick: dict):
+    st.markdown("<div class='cg-pick'><h2>👥 " + t("We found {n} doctors with this name. Which one do you mean?",
+                n=len(pick["list"])) + "</h2></div>", unsafe_allow_html=True)
+    cols = st.columns(2)
+    for i, c in enumerate(pick["list"]):
+        with cols[i % 2].container(border=True):
+            st.markdown(f"<div class='cg-cand'><b>{esc(c.get('title') or '')} {esc(c['name'])}</b>"
+                        + "".join(f"<span>{esc(x)}</span>" for x in (c.get("specialty"), c.get("where")) if x)
+                        + f"<a href='{esc(c['url'])}' target='_blank' rel='noopener'>{esc(domain(c['url']))} ↗</a>"
+                        "</div>", unsafe_allow_html=True)
+            st.button(t("Check this surgeon"), key=f"pick-{i}", type="primary", use_container_width=True,
+                      on_click=choose_surgeon, args=(c, pick["surgeon"]))
+    st.button(t("None of these: check the name as I typed it"), key="pick-none", on_click=choose_surgeon,
+              args=(None, pick["surgeon"]))
+
+
 def new_check():
-    for k in ("result", "query", "chat"):
+    for k in ("result", "query", "chat", "pick"):
         st.session_state.pop(k, None)
     st.query_params.clear()
 
@@ -841,7 +879,40 @@ with st.container(border=True):
     if PASSWORD:
         render_sign_in(PASSWORD)
 
-if not has_result:
+autorun = st.session_state.pop("autorun", False)
+picked = st.session_state.pop("picked", "")  # a surgeon chosen from the list of same-name doctors
+if submitted or picked:
+    st.session_state.pop("pick", None)
+surgeon = picked or surgeon
+key = check_key(name, surgeon)
+location = ", ".join(x for x in (city.strip(), "" if country == "Other" else country) if x)
+go = submitted or autorun or bool(picked)
+if submitted and not (name.strip() and surgeon):  # a surgeon's name alone can match thousands of people
+    st.warning(t("Enter both the clinic and the surgeon's name."))
+elif go and not signed_in(st.session_state, PASSWORD) and not fully_cached(key, procedure):
+    st.warning(t("Sign in to run a new check. Clinics checked recently open without signing in, and the sample "
+                 "report shows a full result."))
+    if samples:
+        st.button(t("📄 See a sample report"), on_click=show_sample, args=(samples[0],), key="sample-after-signin")
+elif go and not admin and get_store().runs_today() >= DAILY_LIMIT \
+        and not fully_cached(key, procedure):
+    st.warning(t("Today's free checks are used up. Clinics checked recently still open instantly, and the "
+                 "sample report shows a full result. New checks reopen tomorrow."))
+    if samples:
+        st.button(t("📄 See a sample report"), on_click=show_sample, args=(samples[0],), key="sample-after-limit")
+elif submitted and not fully_cached(key, procedure) and         len(found := find_surgeons(name.strip(), surgeon, location, provider)) > 1:
+    st.session_state.pick = {"surgeon": surgeon, "list": found, "for": key}  # wait for the patient to choose
+elif go:
+    run_check(name.strip(), city.strip(), "" if country == "Other" else country, procedure, provider,
+              fresh and not autorun, surgeon)
+    st.query_params.from_dict({k: v for k, v in {"clinic": name.strip(), "surgeon": surgeon,
+                                                 "city": city.strip(),
+                                                 "country": country, "procedure": procedure,
+                                                 "lang": st.session_state.get("lang", "en")}.items() if v})
+    has_result = "result" in st.session_state
+if (pick := st.session_state.get("pick")) and not has_result and pick["for"] == key:
+    render_pick(pick)
+elif not has_result:
     st.markdown(f"<div class='cg-label'>{t('Try an example')}</div>", unsafe_allow_html=True)
     ex = st.columns(len(EXAMPLES) + (1 if samples else 0))
     for col, e in zip(ex, EXAMPLES):
@@ -852,29 +923,6 @@ if not has_result:
         ex[-1].button(t("📄 See a sample report"), on_click=show_sample, args=(s0,), key=f"sample-{s0['id']}",
                       use_container_width=True, help=t("A real recorded check. No API key needed."))
 
-autorun = st.session_state.pop("autorun", False)
-key = check_key(name, surgeon)
-if submitted and not (name.strip() and surgeon):  # a surgeon's name alone can match thousands of people
-    st.warning(t("Enter both the clinic and the surgeon's name."))
-elif (submitted or autorun) and not signed_in(st.session_state, PASSWORD) and not fully_cached(key, procedure):
-    st.warning(t("Sign in to run a new check. Clinics checked recently open without signing in, and the sample "
-                 "report shows a full result."))
-    if samples:
-        st.button(t("📄 See a sample report"), on_click=show_sample, args=(samples[0],), key="sample-after-signin")
-elif (submitted or autorun) and not admin and get_store().runs_today() >= DAILY_LIMIT \
-        and not fully_cached(key, procedure):
-    st.warning(t("Today's free checks are used up. Clinics checked recently still open instantly, and the "
-                 "sample report shows a full result. New checks reopen tomorrow."))
-    if samples:
-        st.button(t("📄 See a sample report"), on_click=show_sample, args=(samples[0],), key="sample-after-limit")
-elif submitted or autorun:
-    run_check(name.strip(), city.strip(), "" if country == "Other" else country, procedure, provider,
-              fresh and not autorun, surgeon)
-    st.query_params.from_dict({k: v for k, v in {"clinic": name.strip(), "surgeon": surgeon,
-                                                 "city": city.strip(),
-                                                 "country": country, "procedure": procedure,
-                                                 "lang": st.session_state.get("lang", "en")}.items() if v})
-    has_result = "result" in st.session_state
 
 if res := st.session_state.get("result"):
     st.button(t("← New check"), on_click=new_check, key="new-check")

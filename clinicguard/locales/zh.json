@@ -219,5 +219,9 @@
  "Ask": "提问",
  "⬇ Run log (cost, time, tokens)": "⬇ 运行日志（费用、时间、token）",
  "Translating the report…": "正在翻译报告…",
- "Translated automatically from the English report. Names and sources are unchanged.": "由英文报告自动翻译。名称和来源保持不变。"
+ "Translated automatically from the English report. Names and sources are unchanged.": "由英文报告自动翻译。名称和来源保持不变。",
+ "Looking for the surgeon at this clinic…": "正在该诊所查找这位外科医生…",
+ "We found {n} doctors with this name. Which one do you mean?": "我们找到 {n} 位同名医生。您指的是哪一位？",
+ "Check this surgeon": "核查这位外科医生",
+ "None of these: check the name as I typed it": "都不是：按我输入的姓名核查"
 }
