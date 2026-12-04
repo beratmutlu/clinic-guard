@@ -283,7 +283,8 @@ def run(target: str, procedure: str, provider_name: str = "nebius",
     if reg:
         emit("Registry: the official register lists this clinic (clinic_license verified)")
         cached = cached + [reg]
-    practice = _practice_finding(surgeon or target, location)
+    # a specialty hint from the surgeon picker ('Dr. X (Plastic surgery)') is not part of the registered name
+    practice = _practice_finding(re.sub(r"\s*\(.*?\)", "", surgeon) or target, location)
     if practice:
         emit("Registry: Ministry of Health lists this surgeon's private practice (authorisation only, not specialty)")
         cached = cached + [practice]

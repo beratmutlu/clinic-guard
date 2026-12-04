@@ -219,5 +219,9 @@
  "Ask": "Спросить",
  "⬇ Run log (cost, time, tokens)": "⬇ Журнал запусков (стоимость, время, токены)",
  "Translating the report…": "Переводим отчёт…",
- "Translated automatically from the English report. Names and sources are unchanged.": "Автоматически переведено с английского отчёта. Имена и источники не изменены."
+ "Translated automatically from the English report. Names and sources are unchanged.": "Автоматически переведено с английского отчёта. Имена и источники не изменены.",
+ "Looking for the surgeon at this clinic…": "Ищем хирурга в этой клинике…",
+ "We found {n} doctors with this name. Which one do you mean?": "Мы нашли {n} врачей с таким именем. Кого вы имеете в виду?",
+ "Check this surgeon": "Проверить этого хирурга",
+ "None of these: check the name as I typed it": "Никто из них: проверить имя, как я его ввёл"
 }

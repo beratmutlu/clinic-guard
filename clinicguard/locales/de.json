@@ -219,5 +219,9 @@
  "Ask": "Fragen",
  "⬇ Run log (cost, time, tokens)": "⬇ Laufprotokoll (Kosten, Zeit, Tokens)",
  "Translating the report…": "Bericht wird übersetzt …",
- "Translated automatically from the English report. Names and sources are unchanged.": "Automatisch aus dem englischen Bericht übersetzt. Namen und Quellen bleiben unverändert."
+ "Translated automatically from the English report. Names and sources are unchanged.": "Automatisch aus dem englischen Bericht übersetzt. Namen und Quellen bleiben unverändert.",
+ "Looking for the surgeon at this clinic…": "Wir suchen den Chirurgen in dieser Klinik …",
+ "We found {n} doctors with this name. Which one do you mean?": "Wir haben {n} Ärzte mit diesem Namen gefunden. Wen meinen Sie?",
+ "Check this surgeon": "Diesen Chirurgen prüfen",
+ "None of these: check the name as I typed it": "Keiner davon: den Namen so prüfen, wie ich ihn eingegeben habe"
 }
