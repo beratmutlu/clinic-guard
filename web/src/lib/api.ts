@@ -17,6 +17,7 @@ export type Report = {
   summary?: string;
   findings: Finding[];
   questions_to_ask?: string[];
+  google?: { rating: number; count: number; url: string };
 };
 
 export type Deduction = { check: string; status: string; severity?: string; penalty: number; detail?: string };

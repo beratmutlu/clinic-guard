@@ -100,3 +100,20 @@ Run file: `bench/runs/2026-12-02-1531-nemotron-acibadem-maslak-g5.json`.
   turns a `verified` reviews finding that cites a complaint platform and describes complaints into a low concern.
   In this run the model chose `concern` itself; the guard is a backstop.
 - Still one clinic and one run; price is the public listing ($0.30 / $0.90 per 1M), not confirmed on the dashboard.
+
+## Run 4: claim check and balanced score, 2026-12-17 (uncommitted branch `feat/claim-check`)
+
+Acibadem Maslak Hospital, Rhinoplasty, location `Istanbul, Turkey`, `use_cache=False`, Nemotron on Token Factory,
+Tavily with key. No local registry database and no Google key, so neither took part. Run file:
+`bench/runs/2026-12-17-claim-check-acibadem-maslak.json`.
+
+| Steps | Latency | Tokens (in + out), of which claim check | Cost at $0.30 / $0.90 | Verdict |
+|---|---|---|---|---|
+| 9 | 48.7 s | 75,708 + 6,493, of which 19,340 + 3,264 | about $0.029 | yellow 50 |
+
+- Deductions: medium malpractice concern (25), no surgeon named (25).
+- Claim check: nothing downgraded; malpractice_news and reviews ended "not double-checked".
+- Licence and accreditation were accepted from third-party listing sites (theratravel.co.uk, experts-medical.com),
+  which appear to be booking or comparison sites. The strict rule only excludes hosts carrying the clinic's name.
+- The reported cost was $0.00, so the local price settings read as zero.
+- One run; the registry and search results differ from earlier runs, so it is not comparable with Run 3.

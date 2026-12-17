@@ -102,6 +102,15 @@ export default function ReportView({ t, lang, result, onNew }: { t: T; lang: Lan
         </section>
       ) : (
         <>
+          {report.google && (
+            <p className="mb-3 t-small text-ink-2">
+              <a className="underline" href={report.google.url} target="_blank" rel="noopener noreferrer">
+                {t("{r} stars from {n} reviews on Google Maps", { r: report.google.rating, n: report.google.count })}
+              </a>
+              {report.google.count < 50 && <> · {t("too few reviews to count")}</>}
+            </p>
+          )}
+
           <section aria-labelledby="verdict-title">
             <Monitor
               tone={risk.light}
@@ -167,7 +176,7 @@ export default function ReportView({ t, lang, result, onNew }: { t: T; lang: Lan
               <div className={`ledger-card tone-${risk.light}`}>
                 <h3 id="why-title" className="text-[1.125rem] font-semibold text-white">{t("Why this score")}</h3>
                 <p className="mt-1.5 t-small muted">
-                  {t("Start at 100. Below 75 is yellow; below 45 or any high concern is red. The model reports evidence; this fixed rule, not the model, sets the colour.")}
+                  {t("Credentials start at 100 and lose points for missing evidence and problems. With 50 or more Google reviews, a weak rating pulls the score down; a good one never raises it. Green needs 75 or more with licence and surgeon confirmed; below 45 or any high concern is red. The model reports evidence; this fixed rule, not the model, sets the colour.")}
                 </p>
                 <div className="ledger mt-4">
                   <div className="ledger-row"><span className="ledger-num">100</span><span /></div>

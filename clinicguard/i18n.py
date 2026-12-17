@@ -83,6 +83,14 @@ TR = {
     "rule, not the model, sets the colour.":
         "100'den başlanır. 75'in altı sarı; 45'in altı veya yüksek bir endişe kırmızıdır. Model kanıtı raporlar; "
         "rengi model değil bu sabit kural belirler.",
+    "Credentials start at 100 and lose points for missing evidence and problems. With 50 or more Google reviews, a weak rating pulls the score down; a good one never raises it. Green needs 75 or more with licence and surgeon confirmed; below 45 or any high concern is red. The model reports evidence; this fixed rule, not the model, sets the colour.":
+        "Kimlik kontrolleri 100 puandan başlar; eksik kanıt ve sorunlar puan düşürür. 50 veya daha fazla Google yorumu varsa zayıf bir puan ortalaması skoru aşağı çeker, iyi bir ortalama ise asla yükseltmez. Yeşil için 75 veya üzeri ve lisans ile cerrahın doğrulanmış olması gerekir; 45'in altı veya yüksek bir endişe kırmızıdır. Model kanıtı raporlar; rengi model değil bu sabit kural belirler.",
+    "{r} stars from {n} reviews on Google Maps":
+        "Google Haritalar'da {n} yorumdan {r} yıldız",
+    "too few reviews to count":
+        "sayılamayacak kadar az yorum",
+    "Google reviews":
+        "Google yorumları",
     "No points deducted: every core check was verified and no concern was found.":
         "Puan düşülmedi: temel kontrollerin hepsi doğrulandı ve endişe bulunmadı.",
     "Which surgeon will operate, and what is their specialist registration number?":

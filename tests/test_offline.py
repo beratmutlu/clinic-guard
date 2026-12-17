@@ -55,7 +55,8 @@ def test_grounded_report_is_accepted():
                          reply(call("2", "submit_report", report("https://registry.example/surgeon")))])
     r = agent.run("X", "Rhinoplasty", client=client, tavily=FakeTavily())
     assert r.error is None and r.report and r.grounded_ratio == 1.0
-    assert r.risk["light"] == "green" and r.steps == 2
+    # "X" names no surgeon, so the surgeon is unconfirmed: 75 points, but no green
+    assert (r.risk["light"], r.risk["points"]) == ("yellow", 75) and r.steps == 2
 
 
 def test_ungrounded_citation_triggers_repair():

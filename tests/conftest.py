@@ -30,3 +30,17 @@ def no_local_access_settings(monkeypatch):
     """A password or daily limit in the developer's .env must not change what tests see."""
     for name in ("CLINICGUARD_PASSWORD", "CLINICGUARD_DAILY_LIMIT"):
         monkeypatch.setenv(name, "")
+
+
+@pytest.fixture(autouse=True)
+def no_claim_check(monkeypatch):
+    """Scripted agent tests have no replies for the claim check; tests/test_verify.py tests the real function."""
+    from clinicguard import verify
+    monkeypatch.setattr(verify, "check_findings",
+                        lambda findings, *a, **k: verify.Checked(list(findings), set(), set()))
+
+
+@pytest.fixture(autouse=True)
+def no_google_key(monkeypatch):
+    """A Google key in the developer's .env must not make tests call Google."""
+    monkeypatch.setenv("GOOGLE_PLACES_API_KEY", "")

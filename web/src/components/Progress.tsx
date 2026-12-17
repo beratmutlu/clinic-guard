@@ -24,7 +24,7 @@ export function nextSteps(s: StepState, msg: string, t: T): StepState {
   } else if (msg.startsWith("Reading")) {
     done.add("cache"); done.add("search");
     n.active = "read"; n.reads += 1;
-  } else if (msg.startsWith("Grounding")) {
+  } else if (msg.startsWith("Grounding") || msg.startsWith("Checking claims")) {
     n.active = "verify";
   } else if (msg.startsWith("Report accepted") || msg.startsWith("All checks are fresh")) {
     content.steps.forEach((x) => done.add(x.key));

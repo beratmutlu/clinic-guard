@@ -17,6 +17,7 @@ Status: `todo` → `in progress` → `review` (PR open) → `done` (merged).
 | T7 | Put gpt-5.5 prices in `.env` (5.00 / 30.00, see `bench/RESULTS.md`) | Berat | | | `.env` (local only) | todo |
 | T8 | Fill `bench/testset.csv` with labelled clinics | Berat | | | `bench/testset.csv` | todo |
 | T9 | Nemotron run on Nebius (needs `NEBIUS_API_KEY`) | Efe | | T7, T8 | `bench/RESULTS.md`, `NEMOTRON.md` | todo |
+| T10 | Claim check: cited pages must support each finding | Berat | `feat/claim-check`, [PR #34](https://github.com/KazimEfeKoc/clinicguard/pull/34) | | new `verify.py`, new `tests/test_verify.py`, `agent.py`, `tavily_client.py`, `tests/conftest.py`, `docs/CONTRACT.md`, `app.py`, `web/src/components/Progress.tsx`, `scoring.py`, new `google_reviews.py`, `advisor.py`, `i18n.py`, `locales/`, `web/src/` | done |
 
 ## Open questions
 
