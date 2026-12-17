@@ -4,6 +4,7 @@ Routes live under /api/v1. On Vercel the Next.js service owns every other path (
 
 - GET  /api/v1/meta                 what the landing page needs: gate, registries, samples, recent checks
 - POST /api/v1/sign-in              check the shared beta password (sent later as X-Access-Password)
+- POST /api/v1/saved                open a recent check from its saved report (free, no password)
 - GET  /api/v1/samples/{id}?lang=   a recorded sample report, no new research
 - POST /api/v1/surgeons             same-name doctors at a clinic (the picker); needs the password
 - POST /api/v1/check                run a check; Server-Sent Events: "step" events, then "result" or "error"
@@ -139,6 +140,23 @@ def meta():
                 "light": s["risk"].get("light"), "points": s["risk"].get("points")} for s in load_samples()]
     return {"password_required": bool(required_password()), "registry": registry_status(),
             "samples": samples, "recent": recent}
+
+
+class SavedQuery(BaseModel):
+    target: str = Field(min_length=1, max_length=400)
+    procedure: str = Field(min_length=1, max_length=100)
+    lang: str = "en"
+
+
+@app.post("/api/v1/saved")
+def saved(body: SavedQuery):
+    """Open a recently checked clinic from its saved report: no model call, no cost, so no password."""
+    for r in store().recent_reports(limit=50):
+        if r["target"] == body.target and r["procedure"] == body.procedure:
+            result = agent.RunResult(provider="", model="", report=r["report"], risk=r["risk"])
+            query = {"name": r["target"], "location": "", "procedure": r["procedure"]}
+            return result_payload(result, query, lang_or_en(body.lang))
+    raise HTTPException(404, "not-saved")
 
 
 class SignIn(BaseModel):

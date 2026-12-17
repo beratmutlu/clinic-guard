@@ -5,7 +5,7 @@ import { browser } from "react-dom";
 
 import {
   ApiError, type Candidate, type CheckQuery, type CheckResult, type Meta,
-  findSurgeons, getMeta, getSample, runCheck, signIn,
+  findSurgeons, getMeta, getSample, openSaved, runCheck, signIn,
 } from "@/lib/api";
 import { type Lang, LANGS, content, fullSurgeon, splitTitle, translate } from "@/lib/content";
 import CheckForm, { type FormState } from "./CheckForm";
@@ -18,7 +18,7 @@ import ReportView from "./ReportView";
 
 type Phase =
   | { kind: "idle" }
-  | { kind: "finding" }
+  | { kind: "finding"; label?: string }
   | { kind: "picking"; surgeon: string; candidates: Candidate[] }
   | { kind: "running"; steps: StepState }
   | { kind: "result"; result: CheckResult }
@@ -182,7 +182,13 @@ export default function App() {
     const next = { ...EMPTY, clinic, title, surgeon: name, country: "Other",
                    procedure: content.procedures.includes(procedure) ? procedure : "Other" };
     setForm(next);
-    start(fullSurgeon(title, name), next);
+    abort.current?.abort();
+    setNotice(null);
+    setPhase({ kind: "finding", label: t("Open instantly from saved evidence.") });
+    openSaved(target, procedure, lang)
+      .then((result) => { setPhase({ kind: "result", result }); window.scrollTo({ top: 0 }); })
+      // Not saved on this server instance (Vercel keeps evidence per instance): research it as usual.
+      .catch(() => start(fullSurgeon(title, name), next));
   }
 
   async function trySignIn(pw: string): Promise<string | null> {
@@ -253,7 +259,7 @@ export default function App() {
           {phase.kind === "finding" && (
             <p className="flex items-center gap-3 text-ink-2" role="status">
               <span className="step-active"><span className="step-dot" /></span>
-              {t("Looking for the surgeon at this clinic…")}
+              {phase.label ?? t("Looking for the surgeon at this clinic…")}
             </p>
           )}
           {phase.kind === "picking" && <Picker t={t} candidates={phase.candidates} surgeon={phase.surgeon} onPick={pick} />}
