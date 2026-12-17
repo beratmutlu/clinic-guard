@@ -38,9 +38,11 @@ function Sources({ urls }: { urls: string[] }) {
 
 function StatusMark({ status }: { status: string }) {
   const icon = content.status[status]?.icon ?? "·";
-  const cls = status === "verified" ? "bg-ok text-white" : status === "concern" ? "bg-bad text-white" : "border border-line text-ink-3";
+  const cls = status === "verified" ? "bg-ok text-white shadow-[0_0_0_4px_#1a7f4b1f]"
+    : status === "concern" ? "bg-bad text-white shadow-[0_0_0_4px_#b423181f]"
+    : "border border-line bg-surface text-ink-3 shadow-[0_0_0_4px_#0000000a]";
   return (
-    <span aria-hidden="true" className={`grid h-6 w-6 flex-none place-items-center rounded-full text-[0.8rem] font-semibold ${cls}`}>
+    <span aria-hidden="true" className={`grid h-8 w-8 flex-none place-items-center rounded-full text-[0.9rem] font-bold ${cls}`}>
       {icon}
     </span>
   );
@@ -73,6 +75,12 @@ export default function ReportView({ t, lang, result, onNew }: { t: T; lang: Lan
     <article className="reveal" aria-labelledby="verdict-title">
       <div className="mb-5 flex flex-wrap items-center gap-3 no-print">
         <button className="btn btn-quiet" onClick={onNew}>{t("← New check")}</button>
+        {!result.unmatched && (
+          <span className="flex flex-wrap gap-2 sm:order-last sm:ml-auto">
+            <button className="chip" onClick={() => window.print()}>🖨 {t("Print or save as PDF")}</button>
+            <button className="chip" onClick={() => downloadMarkdown(result, t)}>{t("⬇ Report (Markdown)")}</button>
+          </span>
+        )}
         {result.sample && (
           <p className="t-small text-ink-2">
             {t("Sample report recorded {date} with {model}. Run your own check above for fresh results.",
@@ -123,29 +131,31 @@ export default function ReportView({ t, lang, result, onNew }: { t: T; lang: Lan
           </section>
 
           {report.summary && (
-            <p className="mt-6 measure font-serif text-[1.1875rem] leading-[1.65]">{report.summary}</p>
-          )}
-          {lang !== "en" && (
-            <p className="mt-2 t-small text-ink-3">
-              {result.translated
-                ? t("Translated automatically from the English report. Names and sources are unchanged.")
-                : t("Report text comes from the sources and is shown in English.")}
-            </p>
+            <div className="note mt-6">
+              <p className="note-text">{report.summary}</p>
+              {lang !== "en" && (
+                <p className="mt-3 t-small text-ink-3">
+                  {result.translated
+                    ? t("Translated automatically from the English report. Names and sources are unchanged.")
+                    : t("Report text comes from the sources and is shown in English.")}
+                </p>
+              )}
+            </div>
           )}
 
-          <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_20rem]">
+          <div className="mt-12 grid gap-10 lg:grid-cols-[1fr_21rem]">
             <section aria-labelledby="checks-title">
-              <h3 id="checks-title" className="t-h3">{t("Checks")}</h3>
-              <ul className="mt-4 divide-y divide-line-2 border-y border-line-2">
+              <h3 id="checks-title" className="sec-title">{t("Checks")}</h3>
+              <ul className="mt-5 space-y-3">
                 {findings.map((f, i) => (
-                  <li key={i} className="flex gap-4 py-5">
+                  <li key={i} className={`finding st-${f.status}`}>
                     <StatusMark status={f.status} />
                     <div className="min-w-0 flex-1">
-                      <p className="flex flex-wrap items-baseline gap-x-3">
-                        <span className="font-semibold">{checkLabel(f)}</span>
-                        <span className={`t-small ${STATUS_TONE[f.status] ?? "text-ink-3"}`}>{statusLabel(f.status, f.severity)}</span>
+                      <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <span className="text-[1.0625rem] font-semibold">{checkLabel(f)}</span>
+                        <span className={`pill ${STATUS_TONE[f.status] ?? "text-ink-3"}`}>{statusLabel(f.status, f.severity)}</span>
                       </p>
-                      {f.detail && <p className="mt-1 measure text-ink-2">{f.detail}</p>}
+                      {f.detail && <p className="mt-1.5 measure text-ink-2">{f.detail}</p>}
                       <Sources urls={f.source_urls ?? []} />
                     </div>
                   </li>
@@ -153,52 +163,68 @@ export default function ReportView({ t, lang, result, onNew }: { t: T; lang: Lan
               </ul>
             </section>
 
-            <aside aria-labelledby="why-title" className="lg:sticky lg:top-6 lg:self-start">
-              <h3 id="why-title" className="t-h3">{t("Why this score")}</h3>
-              <p className="mt-2 t-small text-ink-2">
-                {t("Start at 100. Below 75 is yellow; below 45 or any high concern is red. The model reports evidence; this fixed rule, not the model, sets the colour.")}
-              </p>
-              <div className="ledger mt-4">
-                <div className="ledger-row"><span className="ledger-num">100</span><span /></div>
-                {why.deductions.map((d, i) => (
-                  <div key={i} className="ledger-row">
-                    <span className="ledger-num text-bad">−{d.penalty}</span>
-                    <span className="t-small">
-                      <b className="font-medium">{t(content.checkLabels[d.check] ?? d.check)}</b>
-                      <span className="text-ink-3"> · {statusLabel(d.status, d.severity)}</span>
-                    </span>
+            <aside aria-labelledby="why-title" className="lg:sticky lg:top-24 lg:self-start">
+              <div className={`ledger-card tone-${risk.light}`}>
+                <h3 id="why-title" className="text-[1.125rem] font-semibold text-white">{t("Why this score")}</h3>
+                <p className="mt-1.5 t-small muted">
+                  {t("Start at 100. Below 75 is yellow; below 45 or any high concern is red. The model reports evidence; this fixed rule, not the model, sets the colour.")}
+                </p>
+                <div className="ledger mt-4">
+                  <div className="ledger-row"><span className="ledger-num">100</span><span /></div>
+                  {why.deductions.map((d, i) => (
+                    <div key={i} className="ledger-row">
+                      <span className="ledger-num ledger-minus">−{d.penalty}</span>
+                      <span className="t-small">
+                        <b className="font-semibold text-white">{t(content.checkLabels[d.check] ?? d.check)}</b>
+                        <span className="muted"> · {statusLabel(d.status, d.severity)}</span>
+                      </span>
+                    </div>
+                  ))}
+                  <div className="ledger-row ledger-total">
+                    <span className="ledger-num ledger-sum">{why.points}</span>
+                    <span className="ledger-sum self-center font-semibold">{t(light.title)}</span>
                   </div>
-                ))}
-                <div className="ledger-row ledger-total">
-                  <span className={`ledger-num text-xl ${tone.text}`}>{why.points}</span>
-                  <span className={`self-center font-medium ${tone.text}`}>{t(light.title)}</span>
+                  {!why.deductions.length && (
+                    <p className="mt-3 t-small muted">{t("No points deducted: every core check was verified and no concern was found.")}</p>
+                  )}
                 </div>
-                {!why.deductions.length && (
-                  <p className="mt-3 t-small text-ink-2">{t("No points deducted: every core check was verified and no concern was found.")}</p>
-                )}
               </div>
             </aside>
           </div>
 
-          <div className="mt-12 grid gap-10 lg:grid-cols-2">
+          <div className="mt-14 grid gap-10 lg:grid-cols-2">
             <section aria-labelledby="ask-title">
-              <h3 id="ask-title" className="t-h3">{t("Questions for the clinic")}</h3>
-              <ol className="mt-4 list-decimal space-y-2 pl-5 measure">
+              <h3 id="ask-title" className="sec-title">{t("Questions for the clinic")}</h3>
+              <ol className="mt-5 space-y-3">
                 {(report.questions_to_ask?.length ? report.questions_to_ask
                   : [t("Which surgeon will operate, and what is their specialist registration number?")])
-                  .map((q) => <li key={q}>{q}</li>)}
+                  .map((q, i) => (
+                    <li key={q} className="question">
+                      <span className="question-n" aria-hidden="true">{i + 1}</span>
+                      <span>{q}</span>
+                    </li>
+                  ))}
               </ol>
             </section>
             <section aria-labelledby="book-title">
-              <h3 id="book-title" className="t-h3">{t("Before you book")}</h3>
+              <div className="flex items-baseline justify-between gap-3">
+                <h3 id="book-title" className="sec-title">{t("Before you book")}</h3>
+                <span className="digits t-small font-semibold text-scrub">{ticked.filter(Boolean).length}/{ticked.length}</span>
+              </div>
               <p className="mt-1 t-small text-ink-3">{t("General checklist for any procedure abroad. Not medical advice.")}</p>
-              <ul className="mt-3 space-y-2">
+              <div className="progress mt-3" aria-hidden="true">
+                <span style={{ width: `${(100 * ticked.filter(Boolean).length) / ticked.length}%` }} />
+              </div>
+              <ul className="mt-4 space-y-2">
                 {content.checklist.map((item, i) => (
                   <li key={item}>
-                    <label className="flex cursor-pointer gap-3">
-                      <input type="checkbox" className="mt-1 h-4 w-4 flex-none accent-ink" checked={ticked[i]}
+                    <label className={`todo ${ticked[i] ? "is-done" : ""}`}>
+                      <input type="checkbox" className="sr-only" checked={ticked[i]}
                              onChange={() => setTicked(ticked.map((v, j) => (j === i ? !v : v)))} />
-                      <span className={ticked[i] ? "text-ink-3 line-through" : ""}>{t(item)}</span>
+                      <span className="todo-box" aria-hidden="true">
+                        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="m2.5 6.2 2.2 2.2 4.8-4.9" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                      </span>
+                      <span className="todo-text">{t(item)}</span>
                     </label>
                   </li>
                 ))}
@@ -206,13 +232,17 @@ export default function ReportView({ t, lang, result, onNew }: { t: T; lang: Lan
             </section>
           </div>
 
-          <section aria-labelledby="src-title" className="mt-12">
-            <h3 id="src-title" className="t-h3">{t("Sources ({n})", { n: allUrls.length })}</h3>
-            <ul className="mt-3 grid gap-x-8 gap-y-1.5 t-small sm:grid-cols-2">
+          <section aria-labelledby="src-title" className="mt-14">
+            <h3 id="src-title" className="sec-title">{t("Sources ({n})", { n: allUrls.length })}</h3>
+            <ul className="mt-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {allUrls.map((u) => (
-                <li key={u} className="truncate">
-                  <a href={u} target="_blank" rel="noopener" className="text-ink-2 underline decoration-line underline-offset-2 hover:text-ink" title={u}>
-                    {isGov(u) ? "🏛 " : ""}{domain(u)}<span className="text-ink-3">{pathOf(u)}</span>
+                <li key={u} className="min-w-0">
+                  <a href={u} target="_blank" rel="noopener" className={`source ${isGov(u) ? "gov" : ""}`} title={u}>
+                    <span className="source-mark" aria-hidden="true">{isGov(u) ? "🏛" : domain(u).replace(/^www\./, "").charAt(0).toUpperCase()}</span>
+                    <span className="min-w-0">
+                      <span className="block truncate font-semibold text-ink">{domain(u)}</span>
+                      <span className="block truncate t-small text-ink-3">{pathOf(u) || "/"}</span>
+                    </span>
                   </a>
                 </li>
               ))}
@@ -228,6 +258,39 @@ export default function ReportView({ t, lang, result, onNew }: { t: T; lang: Lan
       )}
     </article>
   );
+}
+
+/** The report as a Markdown file, built in the browser from the same data the page shows. */
+function downloadMarkdown(result: CheckResult, t: T) {
+  const { report, risk, query } = result;
+  const name = report.clinic_name || query.name;
+  const lines = [
+    `# ClinicGuard: ${name}`,
+    "",
+    `${[query.location, t(query.procedure)].filter(Boolean).join(", ")}`,
+    "",
+    `**${t(content.lights[risk.light].title)}: ${risk.points} / 100**`,
+    "",
+    report.summary ?? "",
+    "",
+    `## ${t("Checks")}`,
+    ...report.findings.flatMap((f) => [
+      `- **${t(content.checkLabels[f.check] ?? f.check)}** (${content.status[f.status] ? t(content.status[f.status].label) : f.status}${f.severity ? `, ${t(f.severity)}` : ""}): ${f.detail ?? ""}`,
+      ...(f.source_urls ?? []).map((u) => `  - ${u}`),
+    ]),
+    "",
+    `## ${t("Questions for the clinic")}`,
+    ...(report.questions_to_ask ?? []).map((q, i) => `${i + 1}. ${q}`),
+    "",
+    `_${t("Summarises public sources. Not medical advice.")}_`,
+    "",
+  ];
+  const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `clinicguard-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}.md`;
+  a.click();
+  URL.revokeObjectURL(a.href);
 }
 
 function pathOf(url: string): string {
