@@ -76,11 +76,6 @@ export const getMeta = async (): Promise<Meta> => (await request("/meta")).json(
 export const getSample = async (id: string, lang: string): Promise<CheckResult> =>
   (await request(`/samples/${encodeURIComponent(id)}?lang=${lang}`)).json();
 
-/** A recent check, opened from its saved report: free and without a password. */
-export async function openSaved(target: string, procedure: string, lang: string): Promise<CheckResult> {
-  return (await request("/saved", { method: "POST", body: JSON.stringify({ target, procedure, lang }) })).json();
-}
-
 export async function signIn(password: string): Promise<void> {
   await request("/sign-in", { method: "POST", body: JSON.stringify({ password }) });
 }
