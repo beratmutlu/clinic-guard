@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Atkinson_Hyperlegible_Next, IBM_Plex_Sans, Playfair_Display } from "next/font/google";
+import { Atkinson_Hyperlegible_Next, IBM_Plex_Sans, Cormorant_Garamond } from "next/font/google";
 import "./globals.css";
 
 /* Atkinson Hyperlegible was drawn for readers with low vision: the right voice for a patient-safety tool.
@@ -17,10 +17,10 @@ const cyrillic = IBM_Plex_Sans({
 });
 
 /* Headlines in a high-contrast serif: the voice of aesthetic medicine, kept to display sizes only. */
-const display = Playfair_Display({
+const display = Cormorant_Garamond({
   variable: "--font-display",
   subsets: ["latin", "latin-ext", "cyrillic"],
-  weight: ["500", "600"],
+  weight: ["500", "600", "700"],
 });
 
 export const metadata: Metadata = {
