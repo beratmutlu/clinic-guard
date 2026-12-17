@@ -3,7 +3,7 @@
 import type { Meta } from "@/lib/api";
 import type { T } from "@/lib/content";
 
-import { beats } from "./Monitor";
+import { rhythm } from "./Monitor";
 import Pathway from "./Pathway";
 import TrustBand from "./TrustBand";
 
@@ -38,15 +38,15 @@ export default function Landing({ t, meta, onReopen }: { t: T; meta: Meta | null
         <h2 className="t-h2">{t("What the colours mean")}</h2>
         <ul className="mt-8 space-y-4">
           {([
-            ["green", "🟢 Low risk", "Licence and surgeon verified, no serious concerns found.", "75–100", 1],
-            ["yellow", "🟡 Ask before booking", "Key evidence missing or minor concerns. Ask the clinic the suggested questions.", "45–74", 0.6],
-            ["red", "🔴 Serious concerns", "A serious, sourced concern or too little evidence to trust. Review the sources.", "0–44", 1.08],
-          ] as const).map(([k, b, s, range, spike]) => (
+            ["green", "🟢 Low risk", "Licence and surgeon verified, no serious concerns found.", "75–100"],
+            ["yellow", "🟡 Ask before booking", "Key evidence missing or minor concerns. Ask the clinic the suggested questions.", "45–74"],
+            ["red", "🔴 Serious concerns", "A serious, sourced concern or too little evidence to trust. Review the sources.", "0–44"],
+          ] as const).map(([k, b, s, range]) => (
             <li key={k} className={`vital tone-${k}`}>
               <div className="vital-strip">
                 <svg viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true" className="block h-14 w-full">
-                  <path d={beats(2, 150, 60, spike)} pathLength={1} className="trace-base" />
-                  <path d={beats(2, 150, 60, spike)} pathLength={1} className="trace-comet" />
+                  <path d={rhythm(k, 300, 60)} pathLength={1} className="trace-base" />
+                  <path d={rhythm(k, 300, 60)} pathLength={1} className="trace-comet" />
                 </svg>
                 <span className="vital-range digits">{range}</span>
               </div>
