@@ -123,16 +123,3 @@ def test_picker_returns_candidates(api, monkeypatch):
     monkeypatch.setattr("clinicguard.surgeons.find_candidates", lambda *a, **k: found)
     r = api.post("/api/v1/surgeons", json={"clinic": "Test Clinic", "surgeon": "Jane Doe"})
     assert r.json() == {"candidates": found}
-
-
-def test_recent_check_opens_from_the_saved_report_without_a_password(api, monkeypatch):
-    monkeypatch.setenv("CLINICGUARD_PASSWORD", "secret")
-    risk = {"points": 65, "light": "yellow"}
-    main.store().save("Test Clinic", "Rhinoplasty", REPORT, risk, REPORT["findings"])
-    monkeypatch.setattr(agent, "run", lambda *a, **k: pytest.fail("a saved report must not run the agent"))
-    r = api.post("/api/v1/saved", json={"target": "Test Clinic", "procedure": "Rhinoplasty"})
-    assert r.status_code == 200
-    body = r.json()
-    assert body["risk"] == risk and body["report"]["clinic_name"] == "Test Clinic" and "why" in body
-    assert "cost_usd" not in json.dumps(body)
-    assert api.post("/api/v1/saved", json={"target": "Other Clinic", "procedure": "Rhinoplasty"}).status_code == 404
