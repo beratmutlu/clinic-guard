@@ -39,7 +39,7 @@ class Tavily:
                  "content": (x.get("content") or "")[:MAX_SNIPPET_CHARS]}
                 for x in data.get("results", [])]
 
-    def extract(self, urls: list[str], max_chars: int = MAX_PAGE_CHARS) -> list[dict]:
+    def extract(self, urls: list[str]) -> list[dict]:
         data = self._post("/extract", {"urls": urls})
-        return [{"url": x["url"], "content": (x.get("raw_content") or "")[:max_chars]}
+        return [{"url": x["url"], "content": (x.get("raw_content") or "")[:MAX_PAGE_CHARS]}
                 for x in data.get("results", [])]

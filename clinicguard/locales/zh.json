@@ -223,9 +223,5 @@
  "Looking for the surgeon at this clinic…": "正在该诊所查找这位外科医生…",
  "We found {n} doctors with this name. Which one do you mean?": "我们找到 {n} 位同名医生。您指的是哪一位？",
  "Check this surgeon": "核查这位外科医生",
- "None of these: check the name as I typed it": "都不是：按我输入的姓名核查",
- "Credentials start at 100 and lose points for missing evidence and problems. With 50 or more Google reviews, a weak rating pulls the score down; a good one never raises it. Green needs 75 or more with licence and surgeon confirmed; below 45 or any high concern is red. The model reports evidence; this fixed rule, not the model, sets the colour.": "资质分从 100 开始，证据缺失和问题会扣分。当 Google 评价达到 50 条或以上时，低评分会拉低总分，高评分不会提高总分。绿色需要 75 分以上且执照和外科医生均已确认；低于 45 分或存在严重问题为红色。模型只报告证据，颜色由这条固定规则决定，而非模型。",
- "{r} stars from {n} reviews on Google Maps": "Google 地图 {n} 条评价，{r} 星",
- "too few reviews to count": "评价太少，不计入",
- "Google reviews": "Google 评价"
+ "None of these: check the name as I typed it": "都不是：按我输入的姓名核查"
 }

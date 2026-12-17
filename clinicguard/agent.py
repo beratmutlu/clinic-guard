@@ -8,7 +8,7 @@ from typing import Callable
 
 from openai import BadRequestError, OpenAI
 
-from . import config, google_reviews, verify
+from . import config
 from .scoring import score
 from .store import REQUIRED_CHECKS, Store, entity_key
 from .tavily_client import Tavily
@@ -67,8 +67,6 @@ def _flag_complaint_patterns(findings: list[dict]) -> list[dict]:
     return out
 
 MAX_REPAIRS = 2
-UNCONFIRMED_SUMMARY = "Some claims could not be confirmed on the cited pages. See each check below."
-ABSENCE_CHECKS = {"malpractice_news", "reviews"}  # "verified" here means nothing was found
 
 
 @dataclass
@@ -118,36 +116,6 @@ def _cache_note(cached: list[dict], todo: list[str]) -> str:
               f"Investigate only: {', '.join(todo)}.")
 
 
-def _check_claims(findings: list[dict], clinic: str, surgeon: str, client, model: str, tavily,
-                  res: RunResult, emit: Callable[[str], None]) -> tuple[list[dict], set[str], bool]:
-    """Keep only claims the cited pages support. Returns (findings, checks that must not be cached, whether any
-    claim was removed)."""
-    emit("Checking claims against the cited pages")
-    try:
-        checked = verify.check_findings(findings, clinic, surgeon, client, model, tavily)
-    except Exception as e:  # a checker failure must never cost the patient their report
-        emit(f"Could not double-check claims: {type(e).__name__}: {e}")
-        marked = [{**f, "detail": (f.get("detail") or "") + verify.UNCHECKED_NOTE}
-                  if f.get("status") in ("verified", "concern") else f for f in findings]
-        return marked, {f.get("check") for f in findings}, False
-    res.prompt_tokens += checked.prompt_tokens
-    res.completion_tokens += checked.completion_tokens
-    held = {findings[i].get("check") for i in checked.unchecked | checked.downgraded}
-    removed = any(not (findings[i].get("status") == "verified" and findings[i].get("check") in ABSENCE_CHECKS)
-                  for i in checked.downgraded)
-    return checked.findings, held, removed
-
-
-def _add_rating(report: dict, clinic: str, location: str, emit: Callable[[str], None]) -> dict:
-    """The report with the clinic's current Google rating, if there is a certain one. A surgeon's name alone
-    is not looked up: the rating belongs to a place."""
-    report = {k: v for k, v in report.items() if k != "google"}  # only code may supply a rating
-    if clinic and not looks_like_surgeon(clinic) and (found := google_reviews.lookup(clinic, location)):
-        report["google"] = found
-        emit(f"Google rating: {found['rating']} stars from {found['count']} reviews")
-    return report
-
-
 def _save(cache: Store, target: str, procedure: str, report: dict, res: RunResult,
           new_findings: list[dict], seen_urls: set[str], emit: Callable[[str], None]) -> None:
     """Store only findings whose every citation was really retrieved, so the cache never launders a bad URL."""
@@ -155,8 +123,7 @@ def _save(cache: Store, target: str, procedure: str, report: dict, res: RunResul
                 if all(_norm(u) in seen_urls for u in f.get("source_urls") or [])
                 and (f.get("source_urls") or f.get("status") == "not_found")]
     try:
-        kept = {k: v for k, v in report.items() if k != "google"}  # Google's content is not ours to keep
-        cache.save(target, procedure, kept, res.risk, grounded, res.provider, res.model)
+        cache.save(target, procedure, report, res.risk, grounded, res.provider, res.model)
     except Exception as e:  # a cache failure must never cost the patient their report
         emit(f"Could not save evidence: {type(e).__name__}: {e}")
 
@@ -332,7 +299,6 @@ def run(target: str, procedure: str, provider_name: str = "nebius",
         res.report = {"clinic_name": prev.get("clinic_name", target), "surgeon_name": prev.get("surgeon_name", ""),
                       "procedure": procedure, "summary": prev.get("summary", ""), "findings": cached,
                       "questions_to_ask": prev.get("questions_to_ask", [])}
-        res.report = _add_rating(res.report, clinic, location, emit)
         res.risk = score(res.report)
         res.grounded_ratio = 1.0 if any(f["source_urls"] for f in cached) else None
         emit("All checks are fresh in the evidence store; report built without new research")
@@ -446,23 +412,13 @@ def run(target: str, procedure: str, provider_name: str = "nebius",
                         searched = complaint_searched or any(s in u for u in seen_urls for s in COMPLAINT_SITES)
                         own = _flag_complaint_patterns(_require_complaint_search(own, searched))
                         raw_own, own = own, _finalise(own, seen_urls)
-                        own, held, removed = _check_claims(own, clinic, surgeon, client, prov.model, tavily,
-                                                           res, emit)
-                        own = _finalise(own, seen_urls)
                         args = {**args, "findings": own + cached}
-                        if removed:  # the model wrote its summary before the check
-                            args["summary"] = UNCONFIRMED_SUMMARY
-                        args = _add_rating(args, clinic, location, emit)
                         res.report, res.grounded_ratio = args, ratio
                         res.risk = score(args)
                         emit("Report accepted")
                         if cache:
-                            # store the model's own grounded and checked findings only, never a downgraded claim
-                            grounded = {(f.get("check"), f.get("detail")) for f in raw_own
-                                        if all(_norm(u) in seen_urls for u in f.get("source_urls") or [])}
-                            keep = [f for f in own if f.get("check") not in held
-                                    and (f.get("check"), f.get("detail")) in grounded]
-                            _save(cache, target, procedure, args, res, keep, seen_urls, emit)
+                            # store the model's own grounded findings only, never a downgraded claim
+                            _save(cache, target, procedure, args, res, raw_own, seen_urls, emit)
                         output = {"ok": True}
                 elif name != "_invalid":
                     output = {"error": f"unknown tool {name}"}

@@ -17,10 +17,6 @@ it describes, and say so in the PR title (`contract: ...`). Work in progress is 
 5. **Fair benchmark.** `bench/run_bench.py` always calls `agent.run(..., use_cache=False)`.
 6. **No secrets in git.** Keys live in `.env`; new settings get a placeholder in `.env.example`.
 7. **Offline tests.** `pytest -q` needs no network and no keys. Tests use fakes and a temp database.
-8. **Claim check.** A new `verified` or `concern` finding from the model keeps only links whose page states the
-   claim, proven by a quote that code finds in the page. A clinic's own pages alone never verify
-   `surgeon_credentials`, `clinic_license` or `accreditation`. A finding that could not be checked is marked
-   "not double-checked" and is not cached. Registry and cached findings are not re-checked.
 
 ## Finding (the unit everything exchanges)
 
@@ -54,27 +50,6 @@ surgeon; the cache key is clinic and surgeon joined.
 `RunResult`: `provider, model, report, risk, events, prompt_tokens, completion_tokens, cost_usd,
 latency_s, steps, grounded_ratio, cached_checks, error`. `risk` is `scoring.score(report)`:
 `{points, light, reasons}`.
-
-## Score and Google rating
-
-`scoring.score(report) -> {points, light, reasons, credentials}`. `credentials` starts at 100 and loses the fixed
-penalties. With `report["google"] = {rating, count, url}` and `count >= 50`, `points` is the harmonic mean of
-`credentials` and the rating (1 star = 0, 5 stars = 100), never above `credentials`. Green needs 75 or more **and**
-`surgeon_credentials` and `clinic_license` both `verified`.
-
-`google_reviews.lookup(clinic, location) -> {rating, count, url} | None` (Places API (New), key
-`GOOGLE_PLACES_API_KEY`). Only code sets `report["google"]`; it is fetched fresh and never stored.
-
-## Claim check: `clinicguard/verify.py`
-
-```python
-check_findings(findings, clinic, surgeon, client, model, tavily) -> Checked
-# Checked = findings (same order), unchecked: set[int], downgraded: set[int], prompt_tokens, completion_tokens
-```
-
-`agent.run` calls it after the grounding check and before `scoring.score`. One model call per finding, at most 3
-links, 12,000 characters per page. When a finding is downgraded to `not_found`, the report summary is replaced
-with a neutral note.
 
 ## Evidence store: `clinicguard/store.py` (layer B)
 

@@ -16,7 +16,6 @@ from clinicguard.advisor import CHECK_LABELS, answer, compare, explain_score, re
 from clinicguard import samples as samples_mod
 from clinicguard.samples import as_result, load_samples
 from clinicguard.i18n import LANGS, translate
-from clinicguard.scoring import MIN_REVIEWS
 from clinicguard.store import REQUIRED_CHECKS, Store
 
 try:  # Efe's HTML export (E2); the UI works without it
@@ -467,7 +466,7 @@ def run_check(name: str, city: str, country: str, procedure: str, provider: str,
         elif msg.startswith("Reading"):
             state["done"].update({"cache", "search"})
             state["active"], state["reads"] = "read", state["reads"] + 1
-        elif msg.startswith(("Grounding", "Checking claims")):
+        elif msg.startswith("Grounding"):
             state["active"] = "verify"
         elif msg.startswith(("Report accepted", "All checks are fresh")):
             state["done"].update(k for k, _ in STEPS)
@@ -551,11 +550,6 @@ def render_report(result, query: dict):
         f"<p>{where}{esc(t(query['procedure']))} · {esc(text)}</p>"
         f"<div class='cg-tags'>{''.join(f'<span class=cg-tag>{esc(t)}</span>' for t in tags)}</div></div></div>",
         unsafe_allow_html=True)
-    if g := report.get("google"):
-        line = t("{r} stars from {n} reviews on Google Maps", r=g["rating"], n=g["count"])
-        if g["count"] < MIN_REVIEWS:
-            line += " · " + t("too few reviews to count")
-        st.markdown(f"[{line}]({g['url']})" if g.get("url", "").startswith("https://") else line)
     if report.get("summary"):
         st.markdown(f"<div class='cg-sum'>{esc(report['summary'])}</div>", unsafe_allow_html=True)
     if lang != "en":
@@ -580,10 +574,8 @@ def render_report(result, query: dict):
                 f"</div>", unsafe_allow_html=True)
     with tab_why:
         why = explain_score(report)
-        st.caption(t("Credentials start at 100 and lose points for missing evidence and problems. With 50 or more "
-                     "Google reviews, a weak rating pulls the score down; a good one never raises it. Green needs 75 "
-                     "or more with licence and surgeon confirmed; below 45 or any high concern is red. The model "
-                     "reports evidence; this fixed rule, not the model, sets the colour."))
+        st.caption(t("Start at 100. Below 75 is yellow; below 45 or any high concern is red. "
+                     "The model reports evidence; this fixed rule, not the model, sets the colour."))
         if not why["deductions"]:
             st.markdown(t("No points deducted: every core check was verified and no concern was found."))
         for d in why["deductions"]:

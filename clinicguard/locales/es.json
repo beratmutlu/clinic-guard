@@ -223,9 +223,5 @@
  "Looking for the surgeon at this clinic…": "Buscando al cirujano en esta clínica…",
  "We found {n} doctors with this name. Which one do you mean?": "Encontramos {n} médicos con este nombre. ¿A cuál te refieres?",
  "Check this surgeon": "Comprobar este cirujano",
- "None of these: check the name as I typed it": "Ninguno: comprobar el nombre tal como lo escribí",
- "Credentials start at 100 and lose points for missing evidence and problems. With 50 or more Google reviews, a weak rating pulls the score down; a good one never raises it. Green needs 75 or more with licence and surgeon confirmed; below 45 or any high concern is red. The model reports evidence; this fixed rule, not the model, sets the colour.": "Las credenciales empiezan en 100 y pierden puntos por pruebas ausentes y problemas. Con 50 o más reseñas de Google, una valoración baja reduce la puntuación; una buena nunca la sube. El verde exige 75 o más con licencia y cirujano confirmados; menos de 45 o una preocupación grave es rojo. El modelo aporta las pruebas; el color lo decide esta regla fija, no el modelo.",
- "{r} stars from {n} reviews on Google Maps": "{r} estrellas de {n} reseñas en Google Maps",
- "too few reviews to count": "muy pocas reseñas para contar",
- "Google reviews": "Reseñas de Google"
+ "None of these: check the name as I typed it": "Ninguno: comprobar el nombre tal como lo escribí"
 }

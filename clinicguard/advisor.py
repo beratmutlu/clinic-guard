@@ -30,11 +30,6 @@ def explain_score(report: dict) -> dict:
         if p := _penalty(f):
             items.append({"check": f.get("check"), "status": f.get("status"), "severity": f.get("severity"),
                           "penalty": p, "detail": f.get("detail", ""), "source_urls": f.get("source_urls") or []})
-    if drop := risk["credentials"] - risk["points"]:
-        g = report["google"]
-        items.append({"check": "google_reviews", "status": "concern", "penalty": drop,
-                      "detail": f"{g['rating']} stars from {g['count']} reviews on Google Maps",
-                      "source_urls": [g["url"]] if g.get("url") else []})
     items.sort(key=lambda i: -i["penalty"])
     return {"light": risk["light"], "points": risk["points"], "deductions": items,
             "verified": [f for f in findings if f.get("status") == "verified"]}
@@ -62,7 +57,7 @@ def compare(targets: list[str], procedure: str, store: Store) -> dict:
 
 CHECK_LABELS = {"surgeon_credentials": "Surgeon credentials", "clinic_license": "Ministry licence",
                 "accreditation": "International accreditation", "malpractice_news": "Malpractice & news",
-                "reviews": "Patient reviews", "google_reviews": "Google reviews", "pricing": "Price check", "other": "Other"}
+                "reviews": "Patient reviews", "pricing": "Price check", "other": "Other"}
 
 ADVISOR_PROMPT = """You are ClinicGuard's advisor. A patient has a safety report on a clinic and asks follow-up \
 questions. Rules:

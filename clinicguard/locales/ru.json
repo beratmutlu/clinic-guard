@@ -223,9 +223,5 @@
  "Looking for the surgeon at this clinic…": "Ищем хирурга в этой клинике…",
  "We found {n} doctors with this name. Which one do you mean?": "Мы нашли {n} врачей с таким именем. Кого вы имеете в виду?",
  "Check this surgeon": "Проверить этого хирурга",
- "None of these: check the name as I typed it": "Никто из них: проверить имя, как я его ввёл",
- "Credentials start at 100 and lose points for missing evidence and problems. With 50 or more Google reviews, a weak rating pulls the score down; a good one never raises it. Green needs 75 or more with licence and surgeon confirmed; below 45 or any high concern is red. The model reports evidence; this fixed rule, not the model, sets the colour.": "Оценка документов начинается со 100 баллов и снижается за отсутствие подтверждений и проблемы. При 50 и более отзывах в Google низкий рейтинг снижает оценку, высокий никогда её не повышает. Зелёный требует не менее 75 баллов с подтверждёнными лицензией и хирургом; ниже 45 или серьёзное замечание — красный. Модель сообщает факты; цвет определяет это фиксированное правило, а не модель.",
- "{r} stars from {n} reviews on Google Maps": "{r} звёзд по {n} отзывам в Google Картах",
- "too few reviews to count": "слишком мало отзывов для учёта",
- "Google reviews": "Отзывы Google"
+ "None of these: check the name as I typed it": "Никто из них: проверить имя, как я его ввёл"
 }
